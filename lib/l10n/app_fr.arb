@@ -915,5 +915,19 @@
   "repeatMealLess": "Moins",
   "repeatMealMore": "Plus",
   "copyMealSheetTitle": "Copier un repas passé",
-  "copyMealSheetSubtitle": "{meal} des 30 derniers jours"
+  "copyMealSheetSubtitle": "{meal} des 30 derniers jours",
+  "introSkip": "Passer",
+  "introNext": "Suivant",
+  "introGetStarted": "Créer mon compte",
+  "introHaveAccount": "J'ai déjà un compte",
+  "introStoryTitle": "Votre séance en story",
+  "introStoryBody": "Transformez une séance en story avec votre propre photo. Placez vos statistiques, puis enregistrez-la ou partagez-la où vous voulez.",
+  "introLanguageTitle": "En français et en anglais",
+  "introLanguageBody": "Chaque aliment, exercice et activité a un vrai nom dans les deux langues. Cherchez « pomme » ou « apple » : les deux fonctionnent.",
+  "introMealsTitle": "Vos repas en quelques secondes",
+  "introMealsBody": "Répétez le petit-déjeuner d'hier en un geste, scannez un code-barres ou cherchez parmi plus de 17 000 aliments.",
+  "introMockBreakfast": "Petit-déjeuner · hier",
+  "introMockRepeat": "Répéter aujourd'hui",
+  "introMockStoryTitle": "Séance pecs",
+  "workoutDetailStoryHint": "Partagez ce programme en story photo"
 }

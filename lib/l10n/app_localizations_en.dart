@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3163,4 +3162,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String copyMealSheetSubtitle(String meal) {
     return '$meal from the last 30 days';
   }
+
+  @override
+  String get introSkip => 'Skip';
+
+  @override
+  String get introNext => 'Next';
+
+  @override
+  String get introGetStarted => 'Create my account';
+
+  @override
+  String get introHaveAccount => 'I already have an account';
+
+  @override
+  String get introStoryTitle => 'Your workout, as a story';
+
+  @override
+  String get introStoryBody =>
+      'Turn any workout into a story with your own photo. Move your stats around, then save it or share it anywhere.';
+
+  @override
+  String get introLanguageTitle => 'Made for French and English';
+
+  @override
+  String get introLanguageBody =>
+      'Every food, exercise and activity has a real name in both languages. Search \"pomme\" or \"apple\": both work.';
+
+  @override
+  String get introMealsTitle => 'Log meals in seconds';
+
+  @override
+  String get introMealsBody =>
+      'Repeat yesterday\'s breakfast in one tap, scan a barcode, or search more than 17,000 foods.';
+
+  @override
+  String get introMockBreakfast => 'Breakfast · yesterday';
+
+  @override
+  String get introMockRepeat => 'Repeat today';
+
+  @override
+  String get introMockStoryTitle => 'Push day';
+
+  @override
+  String get workoutDetailStoryHint => 'Share this plan as a photo story';
 }

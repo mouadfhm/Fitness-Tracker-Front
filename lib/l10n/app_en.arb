@@ -1378,5 +1378,19 @@
   "repeatMealMore": "More",
   "copyMealSheetTitle": "Copy a past meal",
   "copyMealSheetSubtitle": "{meal} from the last 30 days",
-  "@copyMealSheetSubtitle": {"placeholders": {"meal": {"type": "String"}}}
+  "@copyMealSheetSubtitle": {"placeholders": {"meal": {"type": "String"}}},
+  "introSkip": "Skip",
+  "introNext": "Next",
+  "introGetStarted": "Create my account",
+  "introHaveAccount": "I already have an account",
+  "introStoryTitle": "Your workout, as a story",
+  "introStoryBody": "Turn any workout into a story with your own photo. Move your stats around, then save it or share it anywhere.",
+  "introLanguageTitle": "Made for French and English",
+  "introLanguageBody": "Every food, exercise and activity has a real name in both languages. Search \"pomme\" or \"apple\": both work.",
+  "introMealsTitle": "Log meals in seconds",
+  "introMealsBody": "Repeat yesterday's breakfast in one tap, scan a barcode, or search more than 17,000 foods.",
+  "introMockBreakfast": "Breakfast · yesterday",
+  "introMockRepeat": "Repeat today",
+  "introMockStoryTitle": "Push day",
+  "workoutDetailStoryHint": "Share this plan as a photo story"
 }

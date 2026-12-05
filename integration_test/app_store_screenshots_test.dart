@@ -1,4 +1,5 @@
-// Walks through the six App Store screens with a demo account and asks the
+// Walks through the App Store screens (first the ones no other app has:
+// a workout story, the story layouts and repeat-a-meal) with a demo account and asks the
 // "App Store screenshots" workflow (.github/workflows/app-store-screenshots.yml)
 // to capture each one from the iPhone simulator.
 //
@@ -12,6 +13,9 @@
 // records the simulator between the "preview/start" and "preview/end"
 // signals.
 
+import 'dart:convert';
+import 'dart:ui' as ui;
+
 import 'package:fitness_tracker_app/main.dart';
 import 'package:fitness_tracker_app/providers/achievement_provider.dart';
 import 'package:fitness_tracker_app/providers/exercise_provider.dart';
@@ -24,11 +28,16 @@ import 'package:fitness_tracker_app/screens/foods_screen.dart';
 import 'package:fitness_tracker_app/screens/home_screen.dart';
 import 'package:fitness_tracker_app/screens/main_shell.dart';
 import 'package:fitness_tracker_app/screens/progress_screen.dart';
+import 'package:fitness_tracker_app/screens/repeat_meal_screen.dart';
 import 'package:fitness_tracker_app/screens/widgets/bottom_nav_bar.dart';
 import 'package:fitness_tracker_app/screens/widgets/notification_prompt_card.dart';
 import 'package:fitness_tracker_app/screens/workout/workout_detail_screen.dart';
 import 'package:fitness_tracker_app/services/navigation_service.dart';
 import 'package:fitness_tracker_app/services/token_service.dart';
+import 'package:fitness_tracker_app/workout_story/models/story_workout_data.dart';
+import 'package:fitness_tracker_app/workout_story/screens/story_editor_screen.dart';
+import 'package:fitness_tracker_app/workout_story/screens/story_template_screen.dart';
+import 'package:fitness_tracker_app/workout_story/services/story_photo_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +46,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'demo_backend.dart';
+import 'demo_data.dart';
 
 const _lang = String.fromEnvironment('SCREENSHOT_LANG', defaultValue: 'en');
 const _preview = bool.fromEnvironment('APP_PREVIEW');
@@ -137,27 +147,60 @@ void main() {
       await backend.screenshot('preview/start');
     }
 
-    await shoot('1-today', scroll: 420, screen: HomeScreen);
+    // 1. A finished-looking story: the editor with a photo in.
+    final story = _demoStory();
+    late ui.Image photo;
+    await tester.runAsync(() async => photo = await _demoPhoto());
+    open(
+      StoryEditorScreen(
+        data: story,
+        photoPicker: _DemoPhotoPicker(),
+        decodePhoto: (_) async => photo,
+      ),
+    );
+    await _waitUntilLoaded(tester, settle: false);
+    await tester.tap(find.byIcon(Icons.add_photo_alternate_outlined).first);
+    await _hold(tester, const Duration(milliseconds: 800));
+    await tester.tap(find.byIcon(Icons.photo_library_outlined).last);
+    await shoot('1-story');
+    back();
+
+    // 2. The story layouts to pick from.
+    open(StoryTemplateScreen(data: story));
+    await shoot('2-story-layouts');
+    back();
+
+    // 3. Yesterday's lunch, ready to log again today.
+    open(
+      RepeatMealScreen(
+        mealTime: 'lunch',
+        source: _yesterdaysMeal('lunch'),
+      ),
+    );
+    await shoot('3-repeat-meal');
+    back();
+
+    await shoot('4-today', scroll: 420, screen: HomeScreen);
 
     selectTab(2);
-    await shoot('2-foods', scroll: 500, screen: FoodsScreen);
+    await shoot('5-foods', scroll: 500, screen: FoodsScreen);
 
     selectTab(1);
-    await shoot('3-week-plan');
+    await shoot('6-week-plan');
 
     // Today's workout on the plan (DemoBackend always puts the first one on
     // today).
     open(const WorkoutDetailScreen(workoutId: 1));
-    await shoot('4-workout', scroll: 300, screen: WorkoutDetailScreen);
+    await shoot('7-workout', scroll: 300, screen: WorkoutDetailScreen);
     back();
 
     selectTab(3);
     open(const ProgressScreen());
-    await shoot('5-progress');
+    await shoot('8-progress');
     back();
 
     open(const AchievementsScreen());
-    await shoot('6-achievements', scroll: 500, screen: AchievementsScreen);
+    await shoot('9-achievements', scroll: 500, screen: AchievementsScreen);
 
     if (_preview) await backend.screenshot('preview/end');
   });
@@ -187,4 +230,97 @@ Future<void> _waitUntilLoaded(WidgetTester tester, {bool settle = true}) async {
     await tester.pump(const Duration(milliseconds: 16));
   }
   if (settle) await _hold(tester, const Duration(seconds: 2));
+}
+
+/// The logged workout the story screenshots show.
+StoryWorkoutData _demoStory() {
+  final now = DateTime.now();
+  final fr = _lang == 'fr';
+  return StoryWorkoutData(
+    title: fr ? 'Haut du corps' : 'Upper body',
+    status: StoryWorkoutStatus.completed,
+    date: DateTime(now.year, now.month, now.day),
+    durationMinutes: 52,
+    caloriesBurned: 340,
+    category: fr ? 'Musculation' : 'Strength',
+    exercises: [
+      StoryExercise(name: fr ? 'Développé couché' : 'Bench press', sets: 4, reps: 8),
+      StoryExercise(name: fr ? 'Tractions' : 'Pull-ups', sets: 4, reps: 6),
+      StoryExercise(name: fr ? 'Développé militaire' : 'Overhead press', sets: 3, reps: 10),
+      StoryExercise(name: fr ? 'Rowing barre' : 'Barbell row', sets: 3, reps: 10),
+    ],
+  );
+}
+
+/// The meal at [mealTime] from the demo data's last full day ("yesterday"
+/// once DemoBackend has moved the dates to today).
+PastMeal _yesterdaysMeal(String mealTime) {
+  final data = jsonDecode(demoDataJson) as Map<String, dynamic>;
+  final meals = (data[_lang]['meals'] as List)
+      .where((m) => m['meal_time'] == mealTime)
+      .toList()
+    ..sort((a, b) => (b['date'] as String).compareTo(a['date'] as String));
+  final captured = DateTime.parse(demoDataCapturedOn);
+  final yesterday = captured.subtract(const Duration(days: 1)).toIso8601String().substring(0, 10);
+  final meal = meals.firstWhere(
+    (m) => (m['date'] as String).startsWith(yesterday),
+    orElse: () => meals.first,
+  );
+  final now = DateTime.now().subtract(const Duration(days: 1));
+  final date =
+      '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  return PastMeal(date, meal['foods'] as List);
+}
+
+/// Hands the editor a made-up path; [_demoPhoto] is what it decodes to.
+class _DemoPhotoPicker implements StoryPhotoPicker {
+  @override
+  Future<String?> pick(StoryPhotoSource source) async => 'demo-photo.jpg';
+
+  @override
+  Future<void> discard(Iterable<String> paths) async {}
+}
+
+/// A dark, gym-light backdrop drawn in code, so no stock photo is needed.
+Future<ui.Image> _demoPhoto() {
+  const size = ui.Size(1080, 1920);
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder);
+  canvas.drawRect(
+    Offset.zero & size,
+    ui.Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(size.width, size.height),
+        const [Color(0xFF2E3B4E), Color(0xFF12161D), Color(0xFF07080A)],
+        const [0, 0.55, 1],
+      ),
+  );
+  // Soft overhead lights.
+  for (final (x, y, r) in [(220.0, 260.0, 380.0), (860.0, 180.0, 300.0), (560.0, 900.0, 520.0)]) {
+    canvas.drawCircle(
+      Offset(x, y),
+      r,
+      ui.Paint()
+        ..shader = ui.Gradient.radial(
+          Offset(x, y),
+          r,
+          const [Color(0x55FFE2B8), Color(0x00FFE2B8)],
+        ),
+    );
+  }
+  // A barbell rack silhouette along the bottom.
+  final rack = ui.Paint()..color = const Color(0xFF050607);
+  canvas.drawRect(const Rect.fromLTWH(0, 1500, 1080, 420), rack);
+  for (final x in [140.0, 940.0]) {
+    canvas.drawRect(Rect.fromLTWH(x - 18, 1080, 36, 440), rack);
+  }
+  canvas.drawRect(const Rect.fromLTWH(60, 1160, 960, 22), rack);
+  for (final x in [90.0, 990.0]) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, 1171), width: 60, height: 230), const Radius.circular(14)),
+      rack,
+    );
+  }
+  return recorder.endRecording().toImage(size.width.toInt(), size.height.toInt());
 }

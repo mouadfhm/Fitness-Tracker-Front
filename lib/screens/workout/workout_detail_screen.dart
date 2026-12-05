@@ -177,20 +177,6 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                             ),
                           ),
                           IconButton(
-                            key: const ValueKey('create-story'),
-                            icon: Icon(Icons.auto_awesome_outlined, color: colorScheme.primary),
-                            tooltip: l10n.storyCreate,
-                            // A plan: the story says so and shows the plan's numbers.
-                            onPressed: () => StoryTemplateScreen.open(
-                              context,
-                              StoryWorkoutData.fromCustomWorkout(
-                                workout,
-                                estimatedMinutes:
-                                    exercises.isEmpty ? null : _calculateTotalMinutes(exercises),
-                              ),
-                            ),
-                          ),
-                          IconButton(
                             icon: Icon(Icons.ios_share, color: colorScheme.primary),
                             tooltip: l10n.workoutDetailScreenExportTooltip,
                             onPressed: _exportWorkout,
@@ -237,6 +223,33 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                             labelStyle: TextStyle(color: colorScheme.primary),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 12),
+                      // Shown as a full button, not a toolbar icon, so the
+                      // story feature is easy to find.
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          key: const ValueKey('create-story'),
+                          // A plan: the story says so and shows the plan's numbers.
+                          onPressed: () => StoryTemplateScreen.open(
+                            context,
+                            StoryWorkoutData.fromCustomWorkout(
+                              workout,
+                              estimatedMinutes:
+                                  exercises.isEmpty ? null : _calculateTotalMinutes(exercises),
+                            ),
+                          ),
+                          icon: const Icon(Icons.auto_awesome_outlined),
+                          label: Text(l10n.storyCreate),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Center(
+                        child: Text(
+                          l10n.workoutDetailStoryHint,
+                          style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
+                        ),
                       ),
                       const Divider(height: 32),
                       Text(
