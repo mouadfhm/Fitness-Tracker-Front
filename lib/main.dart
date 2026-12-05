@@ -12,6 +12,7 @@ import 'providers/profile_provider.dart';
 import 'providers/food_provider.dart';
 import 'providers/exercise_provider.dart';
 import 'providers/achievement_provider.dart';
+import 'screens/intro_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_shell.dart';
 // import 'screens/splash_screen.dart';
@@ -49,6 +50,7 @@ Future<void> _main() async {
     debugPrint('Firebase init failed, push notifications disabled: $e');
   }
   final token = await TokenService.getToken();
+  final showIntro = token == null && await IntroScreen.shouldShow();
   if (token != null && firebaseReady) {
     setupFCM(ApiService());
   }
@@ -62,7 +64,7 @@ Future<void> _main() async {
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
       ],
-      child: MyApp(isLoggedIn: token != null),
+      child: MyApp(isLoggedIn: token != null, showIntro: showIntro),
     ),
   );
 }
@@ -70,7 +72,10 @@ Future<void> _main() async {
 class MyApp extends StatelessWidget {
   final bool isLoggedIn;
 
-  const MyApp({super.key, required this.isLoggedIn});
+  /// First launch while logged out: open on the intro instead of the login.
+  final bool showIntro;
+
+  const MyApp({super.key, required this.isLoggedIn, this.showIntro = false});
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +85,7 @@ class MyApp extends StatelessWidget {
 
     return MaterialApp(
       navigatorKey: NavigationService.navigatorKey,
-      title: 'Fitness Tracker: Meals & Gym',
+      title: 'Platefit: Meal & Workout',
       debugShowCheckedModeBanner: false,
       locale: localeProvider.locale,
       supportedLocales: LocaleProvider.supportedLocales,
@@ -110,7 +115,11 @@ class MyApp extends StatelessWidget {
       // home: SplashScreen(
       //   nextScreen: isLoggedIn ? const HomeScreen() : const LoginScreen(),
       // ),
-      home: isLoggedIn ? const MainShell() : const LoginScreen(),
+      home: isLoggedIn
+          ? const MainShell()
+          : showIntro
+              ? const IntroScreen()
+              : const LoginScreen(),
     );
   }
 }

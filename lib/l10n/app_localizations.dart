@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -101,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Fitness Tracker: Meals & Gym'**
+  /// **'Platefit: Meal & Workout'**
   String get appTitle;
 
   /// No description provided for @settingsTitle.
@@ -4871,7 +4868,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyBrand.
   ///
   /// In en, this message translates to:
-  /// **'Fitness Tracker'**
+  /// **'Platefit'**
   String get storyBrand;
 
   /// No description provided for @storyNewText.
@@ -5425,6 +5422,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{meal} from the last 30 days'**
   String copyMealSheetSubtitle(String meal);
+
+  /// No description provided for @introSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get introSkip;
+
+  /// No description provided for @introNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get introNext;
+
+  /// No description provided for @introGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Create my account'**
+  String get introGetStarted;
+
+  /// No description provided for @introHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get introHaveAccount;
+
+  /// No description provided for @introStoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workout, as a story'**
+  String get introStoryTitle;
+
+  /// No description provided for @introStoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn any workout into a story with your own photo. Move your stats around, then save it or share it anywhere.'**
+  String get introStoryBody;
+
+  /// No description provided for @introLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Made for French and English'**
+  String get introLanguageTitle;
+
+  /// No description provided for @introLanguageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every food, exercise and activity has a real name in both languages. Search \"pomme\" or \"apple\": both work.'**
+  String get introLanguageBody;
+
+  /// No description provided for @introMealsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log meals in seconds'**
+  String get introMealsTitle;
+
+  /// No description provided for @introMealsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat yesterday\'s breakfast in one tap, scan a barcode, or search more than 17,000 foods.'**
+  String get introMealsBody;
+
+  /// No description provided for @introMockBreakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast · yesterday'**
+  String get introMockBreakfast;
+
+  /// No description provided for @introMockRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat today'**
+  String get introMockRepeat;
+
+  /// No description provided for @introMockStoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push day'**
+  String get introMockStoryTitle;
+
+  /// No description provided for @workoutDetailStoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this plan as a photo story'**
+  String get workoutDetailStoryHint;
 }
 
 class _AppLocalizationsDelegate

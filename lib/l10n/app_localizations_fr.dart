@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -10,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Fitness Tracker: Meals & Gym';
+  String get appTitle => 'Platefit: Meal & Workout';
 
   @override
   String get settingsTitle => 'Paramètres';
@@ -2929,7 +2928,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get storyBrand => 'Fitness Tracker';
+  String get storyBrand => 'Platefit';
 
   @override
   String get storyNewText => 'Votre texte';
@@ -3239,4 +3238,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String copyMealSheetSubtitle(String meal) {
     return '$meal des 30 derniers jours';
   }
+
+  @override
+  String get introSkip => 'Passer';
+
+  @override
+  String get introNext => 'Suivant';
+
+  @override
+  String get introGetStarted => 'Créer mon compte';
+
+  @override
+  String get introHaveAccount => 'J\'ai déjà un compte';
+
+  @override
+  String get introStoryTitle => 'Votre séance en story';
+
+  @override
+  String get introStoryBody =>
+      'Transformez une séance en story avec votre propre photo. Placez vos statistiques, puis enregistrez-la ou partagez-la où vous voulez.';
+
+  @override
+  String get introLanguageTitle => 'En français et en anglais';
+
+  @override
+  String get introLanguageBody =>
+      'Chaque aliment, exercice et activité a un vrai nom dans les deux langues. Cherchez « pomme » ou « apple » : les deux fonctionnent.';
+
+  @override
+  String get introMealsTitle => 'Vos repas en quelques secondes';
+
+  @override
+  String get introMealsBody =>
+      'Répétez le petit-déjeuner d\'hier en un geste, scannez un code-barres ou cherchez parmi plus de 17 000 aliments.';
+
+  @override
+  String get introMockBreakfast => 'Petit-déjeuner · hier';
+
+  @override
+  String get introMockRepeat => 'Répéter aujourd\'hui';
+
+  @override
+  String get introMockStoryTitle => 'Séance pecs';
+
+  @override
+  String get workoutDetailStoryHint => 'Partagez ce programme en story photo';
 }

@@ -94,7 +94,7 @@ class HelpSupportScreen extends StatelessWidget {
                 title: Text(l10n.helpEmailUs),
                 subtitle: Text(supportEmail),
                 onTap: () async {
-                  final uri = Uri(scheme: 'mailto', path: supportEmail, query: 'subject=Fitness Tracker help');
+                  final uri = Uri(scheme: 'mailto', path: supportEmail, query: 'subject=Platefit help');
                   if (!await launchUrl(uri) && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(l10n.helpNoEmailApp(supportEmail))),
