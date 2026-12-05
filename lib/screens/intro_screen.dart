@@ -260,13 +260,6 @@ class _StoryArt extends StatelessWidget {
             end: Alignment.bottomLeft,
             colors: [Color(0xFF3A4B5C), Color(0xFF151A22), Color(0xFF0B0D10)],
           ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x40000000),
-              blurRadius: 24,
-              offset: Offset(0, 12),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

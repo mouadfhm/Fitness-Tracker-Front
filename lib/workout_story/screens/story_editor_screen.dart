@@ -14,7 +14,6 @@ import '../services/story_export_actions.dart';
 import '../services/story_photo_service.dart';
 import '../story_editor_controller.dart';
 import '../story_labels.dart';
-import '../story_theme.dart';
 import '../widgets/story_canvas.dart';
 import '../widgets/story_template_grid.dart';
 import '../widgets/story_tool_panels.dart';
@@ -286,7 +285,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(data: storyEditorTheme(), child: Builder(builder: _buildScaffold));
+    return Builder(builder: _buildScaffold);
   }
 
   Widget _buildScaffold(BuildContext context) {

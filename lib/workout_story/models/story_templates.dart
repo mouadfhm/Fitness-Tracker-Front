@@ -2,6 +2,7 @@ import 'dart:ui' show Rect;
 
 import '../story_labels.dart';
 import 'story_document.dart';
+import 'story_palette.dart';
 import 'story_workout_data.dart';
 
 /// A curated starting design: a layout plus where its text and stats sit.
@@ -274,7 +275,7 @@ abstract final class StoryTemplates {
       photoPath: carry?.photoPath,
       dim: t.dim,
       gradient: t.gradient,
-      paletteId: carry?.paletteId ?? 'lime',
+      paletteId: carry?.paletteId ?? StoryPalette.teal.id,
       branding: carry?.branding ?? true,
       stats: carry?.stats ?? defaultStats(data, t.maxDefaultStats),
       layers: layers,

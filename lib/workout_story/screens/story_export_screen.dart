@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/friendly_error.dart';
 import '../services/story_export_actions.dart';
-import '../story_theme.dart';
 
 /// The final image, exactly as exported, with save and share. Pops with
 /// `true` when the user is done, so the editor closes too.
@@ -86,7 +85,7 @@ class _StoryExportScreenState extends State<StoryExportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(data: storyEditorTheme(), child: Builder(builder: _build));
+    return Builder(builder: _build);
   }
 
   Widget _build(BuildContext context) {
