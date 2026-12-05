@@ -4,7 +4,6 @@ import '../providers/exercise_provider.dart';
 import '../providers/profile_provider.dart';
 import '../l10n/app_localizations.dart';
 import 'workout_details_screen.dart';
-import '../utils/add_banner.dart';
 import '../utils/labels.dart';
 import '../utils/ad_list_helper.dart';
 
@@ -773,7 +772,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         ),
       ),
 
-      bottomNavigationBar: const AdBannerWidget(),
     );
   }
 }

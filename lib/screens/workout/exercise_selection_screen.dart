@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../../providers/workout_provider.dart';
 import '../../models/workout.dart';
 import '../../l10n/app_localizations.dart';
-import '../../utils/add_banner.dart';
 import '../../utils/ad_list_helper.dart';
 
 class ExerciseSelectionScreen extends StatefulWidget {
@@ -111,7 +110,6 @@ class _ExerciseSelectionScreenState extends State<ExerciseSelectionScreen> {
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
       ),
-      bottomNavigationBar: const AdBannerWidget(),
       body: workoutProvider.isLoading
           ? const Center(child: CircularProgressIndicator())
           : Column(

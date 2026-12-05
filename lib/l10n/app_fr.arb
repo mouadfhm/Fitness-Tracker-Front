@@ -9,6 +9,8 @@
   "languageEnglish": "English",
   "languageFrench": "Français",
   "settingsPrivacyPolicy": "Politique de confidentialité",
+  "settingsAdPrivacyChoices": "Choix de confidentialité des annonces",
+  "settingsAdPrivacyChoicesSubtitle": "Choisissez comment les annonces utilisent vos données",
   "navToday": "Aujourd'hui",
   "navWorkouts": "Séances",
   "navFoods": "Aliments",

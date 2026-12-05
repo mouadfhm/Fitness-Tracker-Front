@@ -8,6 +8,7 @@ import '../services/firebase_service.dart';
 import 'package:fitness_tracker_app/providers/theme_provider.dart';
 import 'login_screen.dart';
 import '../utils/privacy_policy.dart';
+import '../services/ads_service.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/locale_provider.dart';
 
@@ -179,6 +180,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               trailing: const Icon(Icons.open_in_new),
               onTap: () => openPrivacyPolicy(context),
             ),
+          // Shown only where the law gives people a way to change their ad
+          // consent later (EEA, UK, Switzerland); AdMob requires the entry.
+          ValueListenableBuilder<bool>(
+            valueListenable: AdsService.privacyOptionsRequired,
+            builder: (context, required, _) => !required
+                ? const SizedBox.shrink()
+                : ListTile(
+                    leading: const Icon(Icons.campaign_outlined),
+                    title: Text(l10n.settingsAdPrivacyChoices),
+                    subtitle: Text(l10n.settingsAdPrivacyChoicesSubtitle),
+                    onTap: AdsService.showPrivacyOptions,
+                  ),
+          ),
           ListTile(
             leading: Icon(Icons.delete_forever, color: Theme.of(context).colorScheme.error),
             title: Text(

@@ -149,6 +149,18 @@ abstract class AppLocalizations {
   /// **'Privacy Policy'**
   String get settingsPrivacyPolicy;
 
+  /// No description provided for @settingsAdPrivacyChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad privacy choices'**
+  String get settingsAdPrivacyChoices;
+
+  /// No description provided for @settingsAdPrivacyChoicesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how ads may use your data'**
+  String get settingsAdPrivacyChoicesSubtitle;
+
   /// No description provided for @navToday.
   ///
   /// In en, this message translates to:
