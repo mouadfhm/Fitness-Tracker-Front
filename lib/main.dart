@@ -85,7 +85,7 @@ class MyApp extends StatelessWidget {
 
     return MaterialApp(
       navigatorKey: NavigationService.navigatorKey,
-      title: 'Platefit: Meal & Workout',
+      title: 'Fitness Tracker: Meals & Gym',
       debugShowCheckedModeBanner: false,
       locale: localeProvider.locale,
       supportedLocales: LocaleProvider.supportedLocales,

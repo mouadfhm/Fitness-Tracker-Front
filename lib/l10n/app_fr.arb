@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "appTitle": "Platefit: Meal & Workout",
+  "appTitle": "Fitness Tracker: Meals & Gym",
   "settingsTitle": "Paramètres",
   "darkMode": "Mode sombre",
   "language": "Langue",
@@ -823,7 +823,7 @@
   "storyExerciseSetsReps": "{sets} × {reps}",
   "storyExerciseSetsSeconds": "{sets} × {seconds} s",
   "storyMoreExercises": "+{count} autres",
-  "storyBrand": "Platefit",
+  "storyBrand": "Fitness Tracker",
   "storyNewText": "Votre texte",
   "storyToolPhoto": "Photo",
   "storyToolText": "Texte",

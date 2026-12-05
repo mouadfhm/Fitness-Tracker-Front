@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Platefit: Meal & Workout",
+  "appTitle": "Fitness Tracker: Meals & Gym",
   "settingsTitle": "Settings",
   "darkMode": "Dark Mode",
   "language": "Language",
@@ -1279,7 +1279,7 @@
   "@storyExerciseSetsSeconds": {"placeholders": {"sets": {"type": "int"}, "seconds": {"type": "int"}}},
   "storyMoreExercises": "+{count} more",
   "@storyMoreExercises": {"placeholders": {"count": {"type": "int"}}},
-  "storyBrand": "Platefit",
+  "storyBrand": "Fitness Tracker",
   "storyNewText": "Your text",
   "storyToolPhoto": "Photo",
   "storyToolText": "Text",

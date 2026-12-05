@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Platefit: Meal & Workout';
+  String get appTitle => 'Fitness Tracker: Meals & Gym';
 
   @override
   String get settingsTitle => 'Paramètres';
@@ -2928,7 +2928,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get storyBrand => 'Platefit';
+  String get storyBrand => 'Fitness Tracker';
 
   @override
   String get storyNewText => 'Votre texte';

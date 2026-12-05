@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Platefit: Meal & Workout'**
+  /// **'Fitness Tracker: Meals & Gym'**
   String get appTitle;
 
   /// No description provided for @settingsTitle.
@@ -4868,7 +4868,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyBrand.
   ///
   /// In en, this message translates to:
-  /// **'Platefit'**
+  /// **'Fitness Tracker'**
   String get storyBrand;
 
   /// No description provided for @storyNewText.
