@@ -292,7 +292,7 @@ class StoryDocument {
     this.photoTransform = PhotoTransform.identity,
     this.dim = 0,
     this.gradient = 0.6,
-    this.paletteId = 'lime',
+    this.paletteId = 'teal',
     this.branding = true,
     this.stats = const [],
     this.layers = const [],
@@ -410,6 +410,7 @@ class StoryDocument {
               : PhotoTransform.identity,
       dim: _num(json['dim'], 0),
       gradient: _num(json['gradient'], 0.6),
+      // Stories saved before the teal default had no other default.
       paletteId: json['palette_id']?.toString() ?? 'lime',
       branding: json['branding'] != false,
       stats: [
