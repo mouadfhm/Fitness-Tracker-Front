@@ -159,9 +159,8 @@ void main() {
       ),
     );
     await _waitUntilLoaded(tester, settle: false);
-    await tester.tap(find.byIcon(Icons.add_photo_alternate_outlined).first);
-    await _hold(tester, const Duration(milliseconds: 800));
-    await tester.tap(find.byIcon(Icons.photo_library_outlined).last);
+    await tester.tap(await _appear(tester, find.byIcon(Icons.add_photo_alternate_outlined)));
+    await tester.tap(await _appear(tester, find.byIcon(Icons.photo_library_outlined), last: true));
     await shoot('1-story');
     back();
 
@@ -212,6 +211,21 @@ Future<void> _hold(WidgetTester tester, Duration duration) async {
   while (DateTime.now().isBefore(end)) {
     await tester.pump(const Duration(milliseconds: 16));
   }
+}
+
+/// Pumps until [finder] finds something (the page or sheet has opened),
+/// then returns its first (or [last]) match.
+Future<Finder> _appear(WidgetTester tester, Finder finder, {bool last = false}) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 15));
+  while (finder.evaluate().isEmpty) {
+    if (DateTime.now().isAfter(deadline)) {
+      throw TestFailure('Never appeared: $finder');
+    }
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  // Let the open animation finish so the tap lands where it is drawn.
+  await _hold(tester, const Duration(milliseconds: 600));
+  return last ? finder.last : finder.first;
 }
 
 /// Pumps until nothing on screen is still loading, then (with [settle]) lets
