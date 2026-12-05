@@ -7,7 +7,6 @@ import 'meal_history_screen.dart';
 import 'repeat_meal_screen.dart';
 import 'foods_screen.dart';
 import '../services/api_service.dart';
-import '../utils/add_banner.dart';
 import '../utils/friendly_error.dart';
 import '../utils/labels.dart';
 import 'widgets/notification_prompt_card.dart';
@@ -247,7 +246,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
-      bottomNavigationBar: const AdBannerWidget(),
     );
   }
 

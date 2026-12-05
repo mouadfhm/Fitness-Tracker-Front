@@ -14,6 +14,8 @@
   "languageEnglish": "English",
   "languageFrench": "Français",
   "settingsPrivacyPolicy": "Privacy Policy",
+  "settingsAdPrivacyChoices": "Ad privacy choices",
+  "settingsAdPrivacyChoicesSubtitle": "Choose how ads may use your data",
   "navToday": "Today",
   "navWorkouts": "Workouts",
   "navFoods": "Foods",

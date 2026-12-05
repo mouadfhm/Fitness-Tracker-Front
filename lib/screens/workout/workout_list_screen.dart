@@ -8,7 +8,6 @@ import 'package:intl/intl.dart';
 import '../../services/api_service.dart';
 import '../../services/workout_file_io.dart';
 import '../../services/workout_import_service.dart';
-import '../../utils/add_banner.dart';
 import '../../utils/ad_list_helper.dart';
 import 'import_confirmation_dialog.dart';
 import '../../l10n/app_localizations.dart';
@@ -260,7 +259,6 @@ class _WorkoutManagementScreenState extends State<WorkoutManagementScreen> {
           : _errorMessage != null
           ? _buildErrorState(colorScheme)
           : _buildWorkoutsList(theme, colorScheme),
-      bottomNavigationBar: const AdBannerWidget(),
       floatingActionButton: FloatingActionButton(
         onPressed: _navigateToCreateWorkout,
         backgroundColor: colorScheme.primary,

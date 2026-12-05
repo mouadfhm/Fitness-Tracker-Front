@@ -21,8 +21,6 @@ import 'services/navigation_service.dart';
 import 'services/api_service.dart';
 import 'services/locale_service.dart';
 import 'services/firebase_service.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'utils/ad_config.dart';
 import 'utils/app_theme.dart';
 
 /// Every HTTP call in the app goes through [LocaleHeaderClient], so the
@@ -31,11 +29,6 @@ Future<void> main() => http.runWithClient(_main, LocaleHeaderClient.new);
 
 Future<void> _main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (AdConfig.enabled) {
-    try {
-      await MobileAds.instance.initialize();
-    } catch (_) {}
-  }
   await dotenv.load(
     fileName: kReleaseMode ? ".env.production" : ".env.development",
   );

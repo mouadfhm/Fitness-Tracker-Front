@@ -9,21 +9,33 @@ class AdConfig {
   //   Android: ca-app-pub-4974791906266394~1619455967 (AndroidManifest.xml)
   //   iOS:     GADApplicationIdentifier in ios/Runner/Info.plist
 
-  // Banner ad unit IDs — used for bottom banners and inline medium rectangle cards.
+  // Banner ad unit IDs, used for the one banner above the tab bar.
   static const String _androidAdUnitId = 'ca-app-pub-4974791906266394/1779797786';
 
   // iOS needs its own AdMob app and ad units: the Android ones don't serve on
   // iOS. Until they exist, ads stay off on iOS. When turning them on, also
   // set GADApplicationIdentifier to the iOS app ID, add SKAdNetworkItems and
-  // NSUserTrackingUsageDescription to Info.plist, and show the App Tracking
-  // Transparency prompt before requesting personalized ads.
+  // NSUserTrackingUsageDescription to Info.plist, and add an IDFA explainer
+  // message in AdMob (Privacy & messaging), which the consent flow in
+  // AdsService then shows before the App Tracking Transparency prompt.
   static const String? _iosAdUnitId = null;
+
+  // Google's sample banner units. Debug and profile builds use them, so
+  // testing the app never sends taps or views to the real units: AdMob can
+  // limit an account for clicks on its own ads.
+  static const String _androidTestAdUnitId = 'ca-app-pub-3940256099942544/9214589741';
+  static const String _iosTestAdUnitId = 'ca-app-pub-3940256099942544/2435281174';
 
   /// The banner unit for this platform, or null where ads are off.
   static String? get adUnitId {
     if (kIsWeb) return null;
-    if (Platform.isAndroid) return _androidAdUnitId;
-    if (Platform.isIOS) return _iosAdUnitId;
+    if (Platform.isAndroid) {
+      return kReleaseMode ? _androidAdUnitId : _androidTestAdUnitId;
+    }
+    if (Platform.isIOS) {
+      if (_iosAdUnitId == null) return null;
+      return kReleaseMode ? _iosAdUnitId : _iosTestAdUnitId;
+    }
     return null;
   }
 

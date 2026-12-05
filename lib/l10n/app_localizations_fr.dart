@@ -38,6 +38,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsPrivacyPolicy => 'Politique de confidentialité';
 
   @override
+  String get settingsAdPrivacyChoices =>
+      'Choix de confidentialité des annonces';
+
+  @override
+  String get settingsAdPrivacyChoicesSubtitle =>
+      'Choisissez comment les annonces utilisent vos données';
+
+  @override
   String get navToday => 'Aujourd\'hui';
 
   @override

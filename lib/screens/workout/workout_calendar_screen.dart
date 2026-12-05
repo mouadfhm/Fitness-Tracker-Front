@@ -11,7 +11,6 @@ import '../../utils/adaptive.dart';
 import 'package:intl/intl.dart';
 import '../../services/api_service.dart';
 import './workout_detail_screen.dart';
-import '../../utils/add_banner.dart';
 import '../../services/workout_export_service.dart';
 import '../../services/workout_file_io.dart';
 import '../../services/workout_import_service.dart';
@@ -524,7 +523,6 @@ class _WorkoutCalendarScreenState extends State<WorkoutCalendarScreen> {
           );
         },
       ),
-      bottomNavigationBar: const AdBannerWidget(),
     );
   }
 

@@ -4,6 +4,8 @@ import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'workout_root_screen.dart';
 import 'widgets/bottom_nav_bar.dart';
+import '../services/ads_service.dart';
+import '../utils/add_banner.dart';
 
 /// Holds the four bottom-nav tabs and keeps each one alive while another is
 /// showing, so switching back lands where you left it (scroll position,
@@ -34,6 +36,14 @@ class _MainShellState extends State<MainShell> {
   /// server in the language of the request.
   int _generation = 0;
   String? _languageCode;
+
+  @override
+  void initState() {
+    super.initState();
+    // Ads (and the consent message where one is required) start only once
+    // the person is in the app, never over the intro or sign-in screens.
+    WidgetsBinding.instance.addPostFrameCallback((_) => AdsService.start());
+  }
 
   @override
   void didChangeDependencies() {
@@ -87,7 +97,15 @@ class _MainShellState extends State<MainShell> {
                   : const SizedBox.shrink(),
           ],
         ),
-        bottomNavigationBar: CustomBottomNavBar(currentIndex: _index),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // One banner for the Today, Workouts and Foods tabs, kept alive
+            // across tab switches. Me (profile and settings) stays ad-free.
+            Offstage(offstage: _index == 3, child: const AdBannerWidget()),
+            CustomBottomNavBar(currentIndex: _index),
+          ],
+        ),
       ),
     );
   }

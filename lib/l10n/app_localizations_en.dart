@@ -38,6 +38,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacyPolicy => 'Privacy Policy';
 
   @override
+  String get settingsAdPrivacyChoices => 'Ad privacy choices';
+
+  @override
+  String get settingsAdPrivacyChoicesSubtitle =>
+      'Choose how ads may use your data';
+
+  @override
   String get navToday => 'Today';
 
   @override

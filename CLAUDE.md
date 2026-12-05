@@ -86,7 +86,7 @@ On startup, `main.dart` calls `TokenService.getToken()`. If a token exists, the 
 ### Platform Notes
 - Token storage uses `FlutterSecureStorage` (mobile/desktop). Web localStorage code exists but is commented out throughout `token_service.dart` and related files.
 - Profile pictures are stored locally (file path in `SharedPreferences`), not uploaded to the server yet — the upload call is commented out in `ProfileProvider`.
-- Firebase and Google Mobile Ads are initialized but ads integration is commented out.
+- Ads: one AdMob banner above the tab bar in `MainShell` (Today, Workouts, Foods; Me stays ad-free). `AdsService` (`lib/services/ads_service.dart`) asks for consent through Google's UMP (required to serve ads in the EEA/UK/Switzerland) once the main tabs open, then starts the SDK; Settings shows "Ad privacy choices" where required. Debug/profile builds use Google's test units. Ads are Android-only: iOS has no AdMob ad unit yet (`AdConfig._iosAdUnitId` is null).
 - iOS minimum is 15.0 (Firebase iOS SDK 12, from firebase_core 4.x). `ios/Podfile` is committed with that platform.
 
 ### Assets

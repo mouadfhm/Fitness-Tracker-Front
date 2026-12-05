@@ -7,7 +7,6 @@ import '../services/food_service.dart';
 import 'food_details_screen.dart';
 import 'meal_scan_screen.dart';
 import 'new_food_screen.dart';
-import '../utils/add_banner.dart';
 import '../utils/ad_list_helper.dart';
 import '../utils/friendly_error.dart';
 import '../utils/food_search.dart';
@@ -535,9 +534,6 @@ class _FoodsScreenState extends State<FoodsScreen>
             icon: const Icon(Icons.add),
             label: Text(l10n.foodsNewFoodButton),
           ),
-          bottomNavigationBar: _isPicker
-              ? null
-              : const AdBannerWidget(),
         );
       },
     );
