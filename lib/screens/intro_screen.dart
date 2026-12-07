@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 
-/// Three pages shown once, before the first login, on what sets the app
-/// apart: workout stories, French and English names, and quick meal logging.
+/// Three pages shown once, before the first login, on the app's main jobs:
+/// the daily calorie goal, logging meals, and tracking workouts.
 class IntroScreen extends StatefulWidget {
   const IntroScreen({super.key});
 
@@ -66,19 +67,19 @@ class _IntroScreenState extends State<IntroScreen> {
 
     final pages = [
       _IntroPage(
-        art: const _StoryArt(),
-        title: l10n.introStoryTitle,
-        body: l10n.introStoryBody,
-      ),
-      _IntroPage(
-        art: const _LanguageArt(),
-        title: l10n.introLanguageTitle,
-        body: l10n.introLanguageBody,
+        art: const _GoalArt(),
+        title: l10n.introGoalTitle,
+        body: l10n.introGoalBody,
       ),
       _IntroPage(
         art: const _MealArt(),
         title: l10n.introMealsTitle,
         body: l10n.introMealsBody,
+      ),
+      _IntroPage(
+        art: const _WorkoutArt(),
+        title: l10n.introWorkoutsTitle,
+        body: l10n.introWorkoutsBody,
       ),
     ];
 
@@ -172,16 +173,24 @@ class _IntroPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Scaled down on short screens so the text always fits.
-                  SizedBox(
-                    height: (constraints.maxHeight * 0.5).clamp(140.0, 320.0),
-                    child: FittedBox(
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: art,
+                  // Scaled down on short screens and with large text, and
+                  // left out at very large text sizes, so the words always
+                  // fit above the page dots (at 200% the last line used to
+                  // sit under them). The art is a picture: its own text
+                  // doesn't follow the text size.
+                  if (MediaQuery.textScalerOf(context).scale(1) < 1.6)
+                    SizedBox(
+                      height: (constraints.maxHeight *
+                              0.5 /
+                              MediaQuery.textScalerOf(context).scale(1))
+                          .clamp(96.0, 320.0),
+                      child: FittedBox(
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: MediaQuery.withNoTextScaling(child: art),
+                        ),
                       ),
                     ),
-                  ),
                   const SizedBox(height: 28),
                   Text(
                     title,
@@ -207,163 +216,138 @@ class _IntroPage extends StatelessWidget {
   }
 }
 
-/// A small story card: dark photo-like gradient with big stats, the way an
-/// exported story looks.
-class _StoryArt extends StatelessWidget {
-  const _StoryArt();
+/// The Today ring: calories left, with the three macro bars.
+class _GoalArt extends StatelessWidget {
+  const _GoalArt();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    const condensed = 'BarlowCondensed';
-    Widget stat(String value, String unit) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            value,
-            maxLines: 1,
-            style: const TextStyle(
-              fontFamily: condensed,
-              fontWeight: FontWeight.w900,
-              fontSize: 34,
-              height: 1,
-              color: Colors.white,
+    final scheme = Theme.of(context).colorScheme;
+    Widget bar(String label, double value, Color color) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 92,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
-        ),
-        Text(
-          unit,
-          style: const TextStyle(
-            fontFamily: condensed,
-            fontWeight: FontWeight.w500,
-            fontSize: 13,
-            letterSpacing: 1.2,
-            color: Colors.white70,
+          Expanded(
+            child: LinearProgressIndicator(
+              value: value,
+              minHeight: 8,
+              color: color,
+              backgroundColor: color.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
 
-    return Transform.rotate(
-      angle: -0.05,
-      child: Container(
-        width: 165,
-        height: 293,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [Color(0xFF3A4B5C), Color(0xFF151A22), Color(0xFF0B0D10)],
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(
-              Icons.photo_camera_outlined,
-              color: Colors.white38,
-              size: 20,
-            ),
-            const Spacer(),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                l10n.introMockStoryTitle.toUpperCase(),
-                maxLines: 1,
-                style: const TextStyle(
-                  fontFamily: condensed,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 28,
-                  height: 1,
-                  color: Colors.white,
+    return SizedBox(
+      width: 300,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: 150,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: 0.62,
+                        strokeWidth: 12,
+                        strokeCap: StrokeCap.round,
+                        color: scheme.primary,
+                        backgroundColor: scheme.primaryContainer,
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          '1 240',
+                          style: TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          l10n.introMockKcalLeft,
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Container(height: 3, width: 36, color: const Color(0xFFFC333A)),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(child: stat('52', 'MIN')),
-                Expanded(child: stat('340', 'KCAL')),
-              ],
-            ),
-            const SizedBox(height: 10),
-            stat('18', 'SETS'),
-          ],
+              const SizedBox(height: 16),
+              bar(l10n.homeMacroProtein, 0.55, Colors.blue.shade700),
+              bar(l10n.homeMacroCarbs, 0.4, Colors.green.shade700),
+              bar(l10n.homeMacroFat, 0.3, Colors.orange.shade700),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Two search results for the same food, one per language.
-class _LanguageArt extends StatelessWidget {
-  const _LanguageArt();
+/// A week plan: three planned workouts, the first one done.
+class _WorkoutArt extends StatelessWidget {
+  const _WorkoutArt();
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    Widget row(String flag, String query, String result, String kcal) => Card(
-      margin: const EdgeInsets.symmetric(vertical: 6),
+    final locale = Localizations.localeOf(context).toString();
+    // Monday, Wednesday and Friday of any week, named in the app's language.
+    String day(int weekday) =>
+        DateFormat.E(locale).format(DateTime(2024, 1, weekday));
+    Widget row(int weekday, IconData icon, String name, bool done) => Card(
+      margin: const EdgeInsets.symmetric(vertical: 5),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: scheme.primaryContainer,
+            SizedBox(
+              width: 44,
               child: Text(
-                flag,
+                day(weekday),
                 style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
-                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
-            const SizedBox(width: 14),
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: scheme.primaryContainer,
+              child: Icon(icon, size: 20, color: scheme.onPrimaryContainer),
+            ),
+            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.search,
-                        size: 16,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        query,
-                        style: TextStyle(color: scheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    result,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ),
-            Text(
-              kcal,
-              style: TextStyle(
-                color: scheme.primary,
-                fontWeight: FontWeight.w700,
-              ),
+            Icon(
+              done ? Icons.check_circle : Icons.radio_button_unchecked,
+              color: done ? scheme.primary : scheme.outlineVariant,
             ),
           ],
         ),
@@ -375,8 +359,9 @@ class _LanguageArt extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          row('FR', 'pomme', 'Pomme crue avec la peau', '52 kcal'),
-          row('EN', 'apple', 'Apple, raw, with skin', '52 kcal'),
+          row(1, Icons.fitness_center, l10n.introMockWorkoutPush, true),
+          row(3, Icons.directions_run, l10n.introMockWorkoutRun, false),
+          row(5, Icons.fitness_center, l10n.introMockWorkoutLegs, false),
         ],
       ),
     );

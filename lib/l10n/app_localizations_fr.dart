@@ -2184,7 +2184,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingGoalLoseWeightDetail =>
-      'Manger un peu moins que ce que vous brûlez (environ 0,5 kg par semaine)';
+      'Manger un peu moins que ce que vous brûlez (jusqu\'à 0,5 kg par semaine environ)';
 
   @override
   String get onboardingGoalBuildMuscleLabel => 'Prendre du muscle';
@@ -3260,34 +3260,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String get introHaveAccount => 'J\'ai déjà un compte';
 
   @override
-  String get introStoryTitle => 'Votre séance en story';
-
-  @override
-  String get introStoryBody =>
-      'Transformez une séance en story avec votre propre photo. Placez vos statistiques, puis enregistrez-la ou partagez-la où vous voulez.';
-
-  @override
-  String get introLanguageTitle => 'En français et en anglais';
-
-  @override
-  String get introLanguageBody =>
-      'Chaque aliment, exercice et activité a un vrai nom dans les deux langues. Cherchez « pomme » ou « apple » : les deux fonctionnent.';
-
-  @override
   String get introMealsTitle => 'Vos repas en quelques secondes';
 
   @override
   String get introMealsBody =>
-      'Répétez le petit-déjeuner d\'hier en un geste, scannez un code-barres ou cherchez parmi plus de 17 000 aliments.';
+      'Cherchez parmi plus de 17 000 aliments en français ou en anglais, scannez un code-barres ou répétez le petit-déjeuner d\'hier en un geste.';
+
+  @override
+  String get introGoalTitle => 'Votre objectif calorique du jour';
+
+  @override
+  String get introGoalBody =>
+      'Indiquez votre âge, votre taille, votre poids et votre objectif. Nous calculons combien manger chaque jour, avec vos protéines, glucides et lipides.';
+
+  @override
+  String get introWorkoutsTitle => 'Suivez vos séances';
+
+  @override
+  String get introWorkoutsBody =>
+      'Enregistrez une course ou une séance de muscu en quelques gestes, créez vos propres séances et planifiez votre semaine.';
+
+  @override
+  String get introMockKcalLeft => 'kcal restantes';
+
+  @override
+  String get introMockWorkoutPush => 'Séance pecs';
+
+  @override
+  String get introMockWorkoutLegs => 'Jambes';
+
+  @override
+  String get introMockWorkoutRun => 'Course 30 min';
 
   @override
   String get introMockBreakfast => 'Petit-déjeuner · hier';
 
   @override
   String get introMockRepeat => 'Répéter aujourd\'hui';
-
-  @override
-  String get introMockStoryTitle => 'Séance pecs';
 
   @override
   String get workoutDetailStoryHint => 'Partagez ce programme en story photo';

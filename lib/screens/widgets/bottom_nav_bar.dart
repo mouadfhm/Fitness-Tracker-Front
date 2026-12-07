@@ -54,13 +54,19 @@ class CustomBottomNavBar extends StatelessWidget {
       (Icons.person_outline, Icons.person, l10n.navMe),
     ];
 
-    return SafeArea(
+    // The bar's labels stop growing at 130% (like the system tab bars do);
+    // at 200% they were cut in half.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Builder(
+        builder: (context) => SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
         child: Container(
-          height: 72,
+          // 72 at normal text, a little taller for larger labels.
+          height: 54 + MediaQuery.textScalerOf(context).scale(18),
           decoration: BoxDecoration(
             color: isLight ? Colors.white : scheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(24),
@@ -106,6 +112,8 @@ class CustomBottomNavBar extends StatelessWidget {
               );
             },
           ),
+        ),
+      ),
         ),
       ),
     );
@@ -177,10 +185,14 @@ class _NavItem extends StatelessWidget {
                 color: labelColor,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              // Shrinks a long label to fit its tab instead of cutting it
+              // ("Works…").
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, maxLines: 1),
+                ),
               ),
             ),
           ],

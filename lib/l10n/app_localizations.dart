@@ -3698,7 +3698,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingGoalLoseWeightDetail.
   ///
   /// In en, this message translates to:
-  /// **'Eat a bit less than you burn (about 0.5 kg a week)'**
+  /// **'Eat a bit less than you burn (up to about 0.5 kg a week)'**
   String get onboardingGoalLoseWeightDetail;
 
   /// No description provided for @onboardingGoalBuildMuscleLabel.
@@ -5459,30 +5459,6 @@ abstract class AppLocalizations {
   /// **'I already have an account'**
   String get introHaveAccount;
 
-  /// No description provided for @introStoryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your workout, as a story'**
-  String get introStoryTitle;
-
-  /// No description provided for @introStoryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn any workout into a story with your own photo. Move your stats around, then save it or share it anywhere.'**
-  String get introStoryBody;
-
-  /// No description provided for @introLanguageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Made for French and English'**
-  String get introLanguageTitle;
-
-  /// No description provided for @introLanguageBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Every food, exercise and activity has a real name in both languages. Search \"pomme\" or \"apple\": both work.'**
-  String get introLanguageBody;
-
   /// No description provided for @introMealsTitle.
   ///
   /// In en, this message translates to:
@@ -5492,8 +5468,56 @@ abstract class AppLocalizations {
   /// No description provided for @introMealsBody.
   ///
   /// In en, this message translates to:
-  /// **'Repeat yesterday\'s breakfast in one tap, scan a barcode, or search more than 17,000 foods.'**
+  /// **'Search more than 17,000 foods in English or French, scan a barcode, or repeat yesterday\'s breakfast in one tap.'**
   String get introMealsBody;
+
+  /// No description provided for @introGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily calorie goal'**
+  String get introGoalTitle;
+
+  /// No description provided for @introGoalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us your age, height, weight and goal. We work out how much to eat each day, with your protein, carbs and fat.'**
+  String get introGoalBody;
+
+  /// No description provided for @introWorkoutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your workouts'**
+  String get introWorkoutsTitle;
+
+  /// No description provided for @introWorkoutsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a run or a gym session in a few taps, build your own workouts and plan your week.'**
+  String get introWorkoutsBody;
+
+  /// No description provided for @introMockKcalLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal left'**
+  String get introMockKcalLeft;
+
+  /// No description provided for @introMockWorkoutPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Push day'**
+  String get introMockWorkoutPush;
+
+  /// No description provided for @introMockWorkoutLegs.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg day'**
+  String get introMockWorkoutLegs;
+
+  /// No description provided for @introMockWorkoutRun.
+  ///
+  /// In en, this message translates to:
+  /// **'30 min run'**
+  String get introMockWorkoutRun;
 
   /// No description provided for @introMockBreakfast.
   ///
@@ -5506,12 +5530,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Repeat today'**
   String get introMockRepeat;
-
-  /// No description provided for @introMockStoryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Push day'**
-  String get introMockStoryTitle;
 
   /// No description provided for @workoutDetailStoryHint.
   ///

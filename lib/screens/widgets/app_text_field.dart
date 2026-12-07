@@ -33,6 +33,7 @@ class AppTextField extends StatelessWidget {
       cursorColor: colorScheme.primary,
       decoration: InputDecoration(
         labelText: labelText,
+        errorMaxLines: 3,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

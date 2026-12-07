@@ -138,6 +138,9 @@ void main() {
       await tester.pump();
       expect(find.text('22.9'), findsOneWidget);
 
+      // Typing scrolls the fields up (scrollPadding), so bring the toggle back.
+      await tester.ensureVisible(find.text('lb / ft'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('lb / ft'));
       await tester.pump();
       expect(find.byKey(const Key('height_ft_field')), findsOneWidget);

@@ -54,15 +54,15 @@ void main() {
   testWidgets('walks the three pages, then opens registration', (tester) async {
     _phone(tester);
     await tester.pumpWidget(_app());
-    expect(find.text('Your workout, as a story'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('intro-next')));
-    await tester.pumpAndSettle();
-    expect(find.text('Made for French and English'), findsOneWidget);
+    expect(find.text('Your daily calorie goal'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('intro-next')));
     await tester.pumpAndSettle();
     expect(find.text('Log meals in seconds'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('intro-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('Track your workouts'), findsOneWidget);
     expect(find.text('Create my account'), findsOneWidget);
 
     await _ignoringOtherOverflow(() async {
@@ -73,6 +73,22 @@ void main() {
     expect(find.byType(IntroScreen), findsNothing);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool(IntroScreen.seenKey), isTrue);
+  });
+
+  testWidgets('no story page, and no picture at 200% text size',
+      (tester) async {
+    _phone(tester);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: _app(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('story'), findsNothing);
+    // At very large text the picture is left out, so the words fit.
+    expect(find.byType(FittedBox), findsNothing);
+    expect(find.text('Your daily calorie goal'), findsOneWidget);
   });
 
   testWidgets('skip goes to the login screen', (tester) async {

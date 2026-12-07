@@ -12,6 +12,7 @@ import '../utils/friendly_error.dart';
 import '../utils/food_search.dart';
 import '../utils/labels.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/number_format.dart';
 
 enum SortBy {
   default_,
@@ -328,7 +329,8 @@ class _FoodsScreenState extends State<FoodsScreen>
       builder: (context, foodProvider, child) {
         // Filter foods based on search query.
         List<Food> filteredFoods =
-            searchFoods(foodProvider.foods, _searchController.text, (food) => food.name);
+            searchFoods(foodProvider.foods, _searchController.text, (food) => food.name,
+                isPreferred: (food) => food.isFavorite == 1);
         
         // Apply sorting
         filteredFoods = _sortFoods(filteredFoods);
@@ -637,9 +639,8 @@ class _FoodsScreenState extends State<FoodsScreen>
     );
   }
 
-  /// 3.0 -> "3 g", 2.5 -> "2.5 g".
-  String _grams(double value) =>
-      '${value == value.roundToDouble() ? value.round() : value.toStringAsFixed(1)} g';
+  /// 3.0 -> "3 g", 2.5 -> "2.5 g" ("2,5 g" in French).
+  String _grams(double value) => formatGrams(context, value);
 
   // Helper method to get readable sort title
   String _getSortTitle(AppLocalizations l10n) {

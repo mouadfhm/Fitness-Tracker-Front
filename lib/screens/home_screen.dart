@@ -12,6 +12,7 @@ import '../utils/labels.dart';
 import 'widgets/notification_prompt_card.dart';
 import '../utils/l10n.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/number_format.dart';
 
 /// Totals for a list of meal foods. Food values are stored per 100 g and the
 /// pivot holds the grams eaten.
@@ -329,7 +330,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         backgroundColor: ringColor.withValues(alpha: 0.15),
                       ),
                     ),
-                    Column(
+                    // Shrinks to fit inside the ring at large text sizes.
+                    Padding(
+                      padding: const EdgeInsets.all(22),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
@@ -350,18 +356,22 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 16),
             if (goal > 0)
+              // Three equal columns whose labels wrap: side by side they ran
+              // off the screen in French and with large text.
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _summaryFigure(l10n.homeSummaryGoal, goal, colorScheme),
-                  _summaryFigure(l10n.homeSummaryEaten, eaten, colorScheme),
-                  _summaryFigure(l10n.homeSummaryExercise, _caloriesBurned, colorScheme),
+                  Expanded(child: _summaryFigure(l10n.homeSummaryGoal, goal, colorScheme)),
+                  Expanded(child: _summaryFigure(l10n.homeSummaryEaten, eaten, colorScheme)),
+                  Expanded(child: _summaryFigure(l10n.homeSummaryExercise, _caloriesBurned, colorScheme)),
                 ],
               )
             else
@@ -394,21 +404,29 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _summaryFigure(String label, double value, ColorScheme colorScheme) {
-    return Column(
-      children: [
-        Text(
-          '${value.round()}',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              formatNumber(context, value.round()),
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: colorScheme.onSurface,
+              ),
+            ),
           ),
-        ),
-        Text(
-          AppLocalizations.of(context)!.homeSummaryLabelKcal(label),
-          style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
-        ),
-      ],
+          Text(
+            AppLocalizations.of(context)!.homeSummaryLabelKcal(label),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
+          ),
+        ],
+      ),
     );
   }
 

@@ -1,5 +1,6 @@
 import 'package:fitness_tracker_app/services/api_service.dart';
 import 'package:flutter/material.dart';
+import '../utils/number_format.dart';
 import '../utils/adaptive.dart';
 import '../utils/labels.dart';
 import '../utils/l10n.dart';
@@ -129,25 +130,25 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                 _nutritionSummaryItem(
                   Icons.local_fire_department,
                   l10n.homeMacroCalories,
-                  totalCalories.toStringAsFixed(1),
+                  '${totalCalories.round()}',
                   redColor,
                 ),
                 _nutritionSummaryItem(
                   Icons.fitness_center,
                   l10n.homeMacroProtein,
-                  "${totalProtein.toStringAsFixed(1)}g",
+                  formatGrams(context, totalProtein),
                   blueColor,
                 ),
                 _nutritionSummaryItem(
                   Icons.grain,
                   l10n.homeMacroCarbs,
-                  "${totalCarbs.toStringAsFixed(1)}g",
+                  formatGrams(context, totalCarbs),
                   greenColor,
                 ),
                 _nutritionSummaryItem(
                   Icons.water_drop,
                   l10n.homeMacroFat,
-                  "${totalFat.toStringAsFixed(1)}g",
+                  formatGrams(context, totalFat),
                   orangeColor,
                 ),
               ],
@@ -373,31 +374,31 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                                   _nutritionDetailRow(
                                     Icons.local_fire_department,
                                     l10n.homeMacroCalories,
-                                    "${foodCalories.toStringAsFixed(1)} kcal",
+                                    "${foodCalories.round()} kcal",
                                     redColor,
                                   ),
                                   _nutritionDetailRow(
                                     Icons.fitness_center,
                                     l10n.homeMacroProtein,
-                                    "${foodProtein.toStringAsFixed(1)}g",
+                                    formatGrams(context, foodProtein),
                                     blueColor,
                                   ),
                                   _nutritionDetailRow(
                                     Icons.grain,
                                     l10n.homeMacroCarbs,
-                                    "${foodCarbs.toStringAsFixed(1)}g",
+                                    formatGrams(context, foodCarbs),
                                     greenColor,
                                   ),
                                   _nutritionDetailRow(
                                     Icons.water_drop,
                                     l10n.homeMacroFat,
-                                    "${foodFat.toStringAsFixed(1)}g",
+                                    formatGrams(context, foodFat),
                                     orangeColor,
                                   ),
                                   _nutritionDetailRow(
                                     Icons.scale,
                                     l10n.mealDetailQuantityLabel,
-                                    "${quantity.toStringAsFixed(1)}g",
+                                    formatGrams(context, quantity),
                                     purpleColor,
                                   ),
                                 ],

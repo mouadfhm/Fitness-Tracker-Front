@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../providers/profile_provider.dart';
 import 'main_shell.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/number_format.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final Map<String, dynamic> initialData;
@@ -363,24 +364,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildBmiCard() {
     final l10n = AppLocalizations.of(context)!;
-    final bmi = _bmi;
+    // Classified on the value shown (one decimal), so 24.98 shown as "25.0"
+    // isn't called healthy.
+    final bmi = _bmi > 0 ? double.parse(_bmi.toStringAsFixed(1)) : 0.0;
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    // Dark shades on the pale card in light mode, light ones in dark mode:
+    // the plain colors were nearly invisible on the card.
+    Color tone(MaterialColor c) => dark ? c.shade200 : c.shade900;
     String label;
     Color color;
     if (bmi <= 0) {
       label = l10n.onboardingBmiEnterStats;
-      color = Theme.of(context).colorScheme.outlineVariant;
+      color = scheme.onPrimaryContainer;
     } else if (bmi < 18.5) {
       label = l10n.onboardingBmiUnderweight;
-      color = Colors.amber;
+      color = tone(Colors.amber);
     } else if (bmi < 25) {
       label = l10n.onboardingBmiHealthy;
-      color = Colors.green;
+      color = tone(Colors.green);
     } else if (bmi < 30) {
       label = l10n.onboardingBmiOverweight;
-      color = Colors.orange;
+      color = tone(Colors.orange);
     } else {
       label = l10n.onboardingBmiObese;
-      color = Colors.red;
+      color = tone(Colors.red);
     }
 
     return _buildInfoCard(
@@ -400,7 +408,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            bmi > 0 ? bmi.toStringAsFixed(1) : '—',
+            bmi > 0 ? formatNumber(context, bmi) : '—',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -411,7 +419,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
+              color: scheme.surface.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
@@ -477,7 +485,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final activities = [
       ('sedentary', '🛋️', l10n.onboardingActMostlySitting, l10n.onboardingActMostlySittingDesc),
       ('light', '🚶', l10n.onboardingActLightlyActive, l10n.onboardingActLightlyActiveDesc),
-      ('Moderate', '🏃', l10n.onboardingActModeratelyActive, l10n.onboardingActModeratelyActiveDesc),
+      ('moderate', '🏃', l10n.onboardingActModeratelyActive, l10n.onboardingActModeratelyActiveDesc),
       ('active', '⚡', l10n.onboardingActivityActive, l10n.onboardingActActiveDesc),
       ('very_active', '🔥', l10n.onboardingActVeryActive, l10n.onboardingActVeryActiveDesc),
     ];
@@ -588,6 +596,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final l10n = AppLocalizations.of(context)!;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -669,18 +678,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           labelText: l10n.onboardingBirthDateLabel,
           hintText: l10n.onboardingBirthDateHint,
           prefixIcon: const Icon(Icons.cake_outlined),
-          suffixText: b == null ? null : l10n.profileYearsValue('$_age'),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(color: colorScheme.outlineVariant),
           ),
         ),
-        child: Text(
-          b == null
-              ? ''
-              : DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(b),
-        ),
+        // The age sits on the same line as the date: as a suffix it was
+        // top-aligned and made this field taller than the others.
+        child: b == null
+            ? const Text('')
+            : Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(b),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.profileYearsValue('$_age'),
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -696,6 +718,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       key: key,
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: TextInputAction.next,
+      // Scrolls far enough that the Next button shows above the keyboard.
+      scrollPadding: const EdgeInsets.only(bottom: 160),
       onChanged: (_) => setState(() {}),
       decoration: InputDecoration(
         labelText: label,
