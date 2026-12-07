@@ -33,6 +33,16 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
   bool get _hasAddWorkoutResult => _loggedMinutes != null || _addWorkoutError != null;
   bool get _addWorkoutFailed => _addWorkoutError != null;
   final ApiService apiService = ApiService();
+  /// The success or error message, scrolled into view after "I did this":
+  /// it used to appear below the fold, with "Create story" under it.
+  final GlobalKey _resultKey = GlobalKey();
+
+  /// A new duration or date is a new log: lets "I did this" be tapped again.
+  void _clearResult() {
+    _loggedMinutes = null;
+    _loggedWorkout = null;
+    _addWorkoutError = null;
+  }
 
   // Helper methods for dynamic styling - bringing over from WorkoutScreen
   Color _getCategoryColor(String category) {
@@ -216,50 +226,6 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
     }
   }
 
-  Widget _buildDifficultyIndicator(String difficulty) {
-    Color color;
-    int level;
-
-    switch (difficulty.toLowerCase()) {
-      case 'light':
-      case 'easy':
-      case 'beginner':
-        color = Colors.green;
-        level = 1;
-        break;
-      case 'moderate':
-      case 'medium':
-      case 'intermediate':
-        color = Colors.orange;
-        level = 2;
-        break;
-      case 'vigorous':
-      case 'hard':
-      case 'advanced':
-      case 'expert':
-        color = Colors.red;
-        level = 3;
-        break;
-      default:
-        color = Colors.grey;
-        level = 1;
-    }
-
-    return Row(
-      children: List.generate(3, (index) {
-        return Container(
-          width: 5,
-          height: index < 2 ? 8 : 12,
-          margin: const EdgeInsets.only(left: 2),
-          decoration: BoxDecoration(
-            color: index < level ? color : Colors.grey.shade300,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        );
-      }),
-    );
-  }
-
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showAdaptiveDatePicker(
       context: context,
@@ -281,6 +247,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
     if (picked != null && picked != _selectedDate) {
       setState(() {
         _selectedDate = picked;
+        _clearResult();
       });
     }
   }
@@ -329,6 +296,16 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
         setState(() {
           _isAddingWorkout = false;
         });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final resultContext = _resultKey.currentContext;
+          if (resultContext != null) {
+            Scrollable.ensureVisible(
+              resultContext,
+              duration: const Duration(milliseconds: 300),
+              alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+            );
+          }
+        });
       }
     }
   }
@@ -376,52 +353,36 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
             backgroundColor: categoryColor,
             foregroundColor: Colors.white,
             flexibleSpace: FlexibleSpaceBar(
+              expandedTitleScale: 1.3,
+              titlePadding: const EdgeInsetsDirectional.only(
+                start: 56,
+                end: 16,
+                bottom: 16,
+              ),
+              // Clamped like other app bars: at 200% the expanded title
+              // covered the whole header.
               title: Text(
                 name,
+                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
                 ),
               ),
+              // The icon sits in the top half, under the back button's row,
+              // so the expanded title (up to two lines) never covers it.
               background: Container(
                 color: categoryColor,
-                child: Center(
-                  child: Icon(
-                    categoryIcon,
-                    size: 80,
-                    color: Colors.white.withValues(alpha: 0.7),
-                  ),
+                alignment: const Alignment(0, -0.35),
+                child: Icon(
+                  categoryIcon,
+                  size: 56,
+                  color: Colors.white.withValues(alpha: 0.7),
                 ),
               ),
             ),
-            actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 16.0),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(
-                        difficultyText,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      _buildDifficultyIndicator(difficulty),
-                    ],
-                  ),
-                ),
-              ),
-            ],
           ),
 
           // Workout Detail Section
@@ -485,12 +446,14 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                                       color: categoryColor,
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(
-                                      category,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                        color: categoryColor,
+                                    Flexible(
+                                      child: Text(
+                                        category,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                          color: categoryColor,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -521,7 +484,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 _buildStatItem(
                                   Icons.local_fire_department,
@@ -599,7 +562,8 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                                 children: [
                                   Icon(Icons.event, color: categoryColor),
                                   const SizedBox(width: 16),
-                                  Column(
+                                  Expanded(
+                                    child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
@@ -623,7 +587,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                                       ),
                                     ],
                                   ),
-                                  const Spacer(),
+                                  ),
                                   Icon(
                                     Icons.arrow_forward_ios,
                                     size: 16,
@@ -655,7 +619,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                                   child: TextField(
                                     controller: _durationController,
                                     keyboardType: TextInputType.number,
-                                    onChanged: (_) => setState(() {}),
+                                    onChanged: (_) => setState(_clearResult),
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -688,15 +652,23 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                                 showCheckmark: false,
                                 label: Text(l10n.workoutDetailScreenMinutes(m)),
                                 selected: _durationController.text.trim() == '$m',
-                                onSelected: (_) => setState(() => _durationController.text = '$m'),
+                                onSelected: (_) => setState(() {
+                                  _durationController.text = '$m';
+                                  _clearResult();
+                                }),
                               );
                             }).toList(),
                           ),
-                          if (weight > 0 && (int.tryParse(_durationController.text.trim()) ?? 0) > 0)
+                          // Always takes its line, empty until there is an
+                          // estimate, so "I did this" doesn't jump down under
+                          // the finger when a duration is picked.
+                          if (weight > 0)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
-                                l10n.workoutDetailsAboutKcalBurned(((widget.workout['caloriesPerKg'] as num) * weight * (int.parse(_durationController.text.trim())) / 60).round()),
+                                (int.tryParse(_durationController.text.trim()) ?? 0) > 0
+                                    ? l10n.workoutDetailsAboutKcalBurned(((widget.workout['caloriesPerKg'] as num) * weight * (int.parse(_durationController.text.trim())) / 60).round())
+                                    : ' ',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
@@ -710,7 +682,10 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              onPressed: _isAddingWorkout ? null : _addWorkout,
+                              // Off once logged, so a second tap can't log the
+                              // same activity twice; a new duration or date
+                              // turns it back on.
+                              onPressed: _isAddingWorkout || _loggedMinutes != null ? null : _addWorkout,
                               style: ElevatedButton.styleFrom(
                                 foregroundColor: Colors.white,
                                 backgroundColor: categoryColor,
@@ -748,6 +723,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                           // Success/Error Message
                           if (_hasAddWorkoutResult && addWorkoutMessage != null)
                             Padding(
+                              key: _resultKey,
                               padding: const EdgeInsets.only(top: 16),
                               child: Container(
                                 width: double.infinity,
@@ -842,7 +818,8 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
     String value,
     Color color,
   ) {
-    return Column(
+    return Expanded(
+      child: Column(
       children: [
         Container(
           width: 40,
@@ -856,11 +833,13 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
         const SizedBox(height: 8),
         Text(
           label,
+          textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 4),
         Text(
           value,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -868,6 +847,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
           ),
         ),
       ],
+      ),
     );
   }
 }

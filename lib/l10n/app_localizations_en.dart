@@ -2118,7 +2118,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingGoalLoseWeightDetail =>
-      'Eat a bit less than you burn (about 0.5 kg a week)';
+      'Eat a bit less than you burn (up to about 0.5 kg a week)';
 
   @override
   String get onboardingGoalBuildMuscleLabel => 'Build muscle';
@@ -3183,34 +3183,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get introHaveAccount => 'I already have an account';
 
   @override
-  String get introStoryTitle => 'Your workout, as a story';
-
-  @override
-  String get introStoryBody =>
-      'Turn any workout into a story with your own photo. Move your stats around, then save it or share it anywhere.';
-
-  @override
-  String get introLanguageTitle => 'Made for French and English';
-
-  @override
-  String get introLanguageBody =>
-      'Every food, exercise and activity has a real name in both languages. Search \"pomme\" or \"apple\": both work.';
-
-  @override
   String get introMealsTitle => 'Log meals in seconds';
 
   @override
   String get introMealsBody =>
-      'Repeat yesterday\'s breakfast in one tap, scan a barcode, or search more than 17,000 foods.';
+      'Search more than 17,000 foods in English or French, scan a barcode, or repeat yesterday\'s breakfast in one tap.';
+
+  @override
+  String get introGoalTitle => 'Your daily calorie goal';
+
+  @override
+  String get introGoalBody =>
+      'Tell us your age, height, weight and goal. We work out how much to eat each day, with your protein, carbs and fat.';
+
+  @override
+  String get introWorkoutsTitle => 'Track your workouts';
+
+  @override
+  String get introWorkoutsBody =>
+      'Log a run or a gym session in a few taps, build your own workouts and plan your week.';
+
+  @override
+  String get introMockKcalLeft => 'kcal left';
+
+  @override
+  String get introMockWorkoutPush => 'Push day';
+
+  @override
+  String get introMockWorkoutLegs => 'Leg day';
+
+  @override
+  String get introMockWorkoutRun => '30 min run';
 
   @override
   String get introMockBreakfast => 'Breakfast · yesterday';
 
   @override
   String get introMockRepeat => 'Repeat today';
-
-  @override
-  String get introMockStoryTitle => 'Push day';
 
   @override
   String get workoutDetailStoryHint => 'Share this plan as a photo story';

@@ -323,7 +323,10 @@ class _WorkoutCalendarScreenState extends State<WorkoutCalendarScreen> {
   Widget _buildModeToggle(BuildContext context, {required bool isSimple}) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    return Container(
+    // Clamped like the simple screen's toggle, so the title keeps its room.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Container(
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(20),
@@ -348,6 +351,7 @@ class _WorkoutCalendarScreenState extends State<WorkoutCalendarScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 

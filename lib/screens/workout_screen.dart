@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import 'workout_details_screen.dart';
 import '../utils/labels.dart';
 import '../utils/ad_list_helper.dart';
+import '../utils/number_format.dart';
 
 class WorkoutScreen extends StatefulWidget {
   final VoidCallback? onModeToggle;
@@ -247,7 +248,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   Widget _buildModeToggle(BuildContext context, {required bool isSimple}) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    return Container(
+    // In the app bar, so it stops growing at 130% text: bigger, it pushed the
+    // screen title down to "Work…".
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Container(
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(20),
@@ -267,6 +272,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               active: !isSimple,
               onTap: widget.onModeToggle),
         ],
+      ),
       ),
     );
   }
@@ -393,6 +399,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                       onChanged: provider.updateSearchQuery,
                       decoration: InputDecoration(
                         hintText: l10n.workoutSearchActivitiesHint,
+                        hintMaxLines: 2,
                         prefixIcon: const Icon(Icons.search),
                         filled: true,
                         fillColor: colorScheme.surfaceContainerHighest,
@@ -421,7 +428,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     child: SizedBox(
-                      height: 40,
+                      // Grows with the text size: a fixed 40 cut the chip
+                      // labels in half at large text.
+                      height: MediaQuery.textScalerOf(context).scale(20) + 22,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
                         itemCount: provider.categories.length,
@@ -490,14 +499,18 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                             fontSize: 14,
                           ),
                         ),
-                        Text(
-                          provider.selectedCategory == 'All'
-                              ? l10n.workoutAllCategories
-                              : provider.selectedCategory,
-                          style: TextStyle(
-                            color: colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            provider.selectedCategory == 'All'
+                                ? l10n.workoutAllCategories
+                                : provider.categoryLabel(provider.selectedCategory),
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
                           ),
                         ),
                       ],
@@ -664,7 +677,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                                           ),
                                         ),
                                         const SizedBox(width: 14),
-                                        // Info column
+                                        // Info column. Everything wraps:
+                                        // cut names and "≈ 528 kcal p…"
+                                        // could only be read by opening
+                                        // each activity.
                                         Expanded(
                                           child: Column(
                                             crossAxisAlignment:
@@ -676,84 +692,93 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                                                   fontSize: 15,
                                                   fontWeight: FontWeight.bold,
                                                 ),
-                                                maxLines: 1,
+                                                maxLines: 3,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
-                                              const SizedBox(height: 5),
-                                              Row(
+                                              const SizedBox(height: 6),
+                                              Wrap(
+                                                spacing: 10,
+                                                runSpacing: 6,
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.center,
                                                 children: [
-                                                  Flexible(
-                                                    child: Container(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          horizontal: 8,
-                                                          vertical: 3),
-                                                      decoration: BoxDecoration(
-                                                        color: categoryColor
-                                                            .withValues(
-                                                                alpha: 0.15),
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                                6),
-                                                      ),
-                                                      child: Text(
-                                                        category,
-                                                        style: TextStyle(
-                                                          fontSize: 12,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          color: categoryColor,
-                                                        ),
-                                                        overflow: TextOverflow.ellipsis,
+                                                  Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 3),
+                                                    decoration: BoxDecoration(
+                                                      color: categoryColor
+                                                          .withValues(
+                                                              alpha: 0.15),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              6),
+                                                    ),
+                                                    child: Text(
+                                                      category,
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: categoryColor,
                                                       ),
                                                     ),
                                                   ),
-                                                  const SizedBox(width: 8),
-                                                  Icon(
-                                                    Icons.local_fire_department,
-                                                    size: 13,
-                                                    color: colorScheme
-                                                        .onSurfaceVariant,
-                                                  ),
-                                                  const SizedBox(width: 2),
-                                                  Flexible(
-                                                    child: Text(
-                                                      weight != null
-                                                          ? l10n.workoutKcalPerHour(
-                                                              (caloriesPerKg * weight).round())
-                                                          : l10n.workoutKcalPerHourPerKg(
-                                                              caloriesPerKg.toStringAsFixed(1)),
-                                                      style: TextStyle(
-                                                        fontSize: 13,
+                                                  Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Icon(
+                                                        Icons
+                                                            .local_fire_department,
+                                                        size: 13,
                                                         color: colorScheme
                                                             .onSurfaceVariant,
                                                       ),
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
+                                                      const SizedBox(width: 2),
+                                                      Flexible(
+                                                        child: Text(
+                                                          weight != null
+                                                              ? l10n.workoutKcalPerHour(
+                                                                  (caloriesPerKg * weight).round())
+                                                              : l10n.workoutKcalPerHourPerKg(
+                                                                  formatNumber(context, caloriesPerKg)),
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            color: colorScheme
+                                                                .onSurfaceVariant,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      _buildDifficultyIndicator(
+                                                          level),
+                                                      const SizedBox(width: 6),
+                                                      Flexible(
+                                                        child: Text(
+                                                          difficulty,
+                                                          style: TextStyle(
+                                                            fontSize: 12,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                            color:
+                                                                _intensityColor(
+                                                                    level),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
                                                 ],
                                               ),
                                             ],
                                           ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        // Difficulty column
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.end,
-                                          children: [
-                                            _buildDifficultyIndicator(
-                                                level),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              difficulty,
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                                color: _intensityColor(level),
-                                              ),
-                                            ),
-                                          ],
                                         ),
                                       ],
                                     ),

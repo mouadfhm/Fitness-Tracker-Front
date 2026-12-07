@@ -8,6 +8,8 @@ import '../utils/friendly_error.dart';
 import '../utils/labels.dart';
 import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
+import '../utils/number_format.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FoodDetailsScreen extends StatefulWidget {
   final Food food;
@@ -50,6 +52,35 @@ class _FoodDetailsScreenState extends State<FoodDetailsScreen> {
       _customMealTimeController.text = initial;
     }
     _quantityController.text = '100';
+    _loadLastQuantity();
+  }
+
+  /// Key for the grams last logged of this food, so logging the same food
+  /// again starts from what the person usually eats instead of 100 g.
+  String? get _lastQuantityKey =>
+      widget.food.id > 0 ? 'food_last_grams_${widget.food.id}' : null;
+
+  Future<void> _loadLastQuantity() async {
+    final key = _lastQuantityKey;
+    if (key == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final last = prefs.getDouble(key);
+      // Only if the person hasn't started typing in the meantime.
+      if (last != null && last > 0 && mounted && _quantityController.text == '100') {
+        setState(() => _quantityController.text =
+            last == last.roundToDouble() ? '${last.round()}' : '$last');
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveLastQuantity(double grams) async {
+    final key = _lastQuantityKey;
+    if (key == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble(key, grams);
+    } catch (_) {}
   }
 
   double? get _grams => double.tryParse(_quantityController.text.trim().replaceAll(',', '.'));
@@ -103,6 +134,7 @@ class _FoodDetailsScreenState extends State<FoodDetailsScreen> {
           ? food.id
           : _idOf(await _apiService.addFood(name, food.calories, food.protein, food.carbs, food.fats));
       await _apiService.storeMeal(name, quantity, mealTime.toLowerCase(), mealDate, foodId: foodId);
+      await _saveLastQuantity(quantity);
       if (!mounted) return;
       final kcal = (widget.food.calories * quantity / 100).round();
       Navigator.pop(
@@ -188,7 +220,7 @@ class _FoodDetailsScreenState extends State<FoodDetailsScreen> {
     super.dispose();
   }
 
-  String _fmt(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
+  String _fmt(double v) => formatNumber(context, v);
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +230,15 @@ class _FoodDetailsScreenState extends State<FoodDetailsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(food.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+        // Food names can be long ("Riz pomme banane pour bébé"): two lines
+        // before the ellipsis.
+        title: Text(
+          food.name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, height: 1.2),
+        ),
         elevation: 0,
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,

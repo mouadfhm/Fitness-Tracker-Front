@@ -22,6 +22,10 @@ class _LoginScreenState extends State<LoginScreen> {
   final _apiService = ApiService();
 
   bool _isLoading = false;
+
+  /// After the first submit, each field checks itself again as it is edited,
+  /// so a fixed field loses its error message right away.
+  bool _submitted = false;
   bool _obscurePassword = true;
 
   void _goToRegister() {
@@ -42,6 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
+    if (!_submitted) setState(() => _submitted = true);
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isLoading = true);
     try {
@@ -88,11 +93,21 @@ class _LoginScreenState extends State<LoginScreen> {
         foregroundColor: colorScheme.onSurface,
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
+        // Centered in the full screen height, keyboard or not: centering in
+        // what the keyboard left made the form jump as it opened, and the
+        // next tap landed in the wrong field.
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight + MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: Center(
             child: Form(
               key: _formKey,
+              autovalidateMode: _submitted ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,8 +179,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  // Wraps at large text instead of running off the screen.
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         l10n.loginNoAccount,
@@ -181,6 +198,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                 ],
+              ),
+            ),
               ),
             ),
           ),
