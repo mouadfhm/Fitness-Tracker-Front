@@ -36,6 +36,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
   /// The success or error message, scrolled into view after "I did this":
   /// it used to appear below the fold, with "Create story" under it.
   final GlobalKey _resultKey = GlobalKey();
+  final GlobalKey _storyKey = GlobalKey();
 
   /// A new duration or date is a new log: lets "I did this" be tapped again.
   void _clearResult() {
@@ -297,7 +298,9 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
           _isAddingWorkout = false;
         });
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          final resultContext = _resultKey.currentContext;
+          // Down to the Create story button when there is one, so it shows
+          // right away instead of below the fold.
+          final resultContext = _storyKey.currentContext ?? _resultKey.currentContext;
           if (resultContext != null) {
             Scrollable.ensureVisible(
               resultContext,
@@ -352,7 +355,12 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
             pinned: true,
             backgroundColor: categoryColor,
             foregroundColor: Colors.white,
-            flexibleSpace: FlexibleSpaceBar(
+            // One line once collapsed: two lines don't fit the toolbar and
+            // ran up under the status bar.
+            flexibleSpace: LayoutBuilder(builder: (context, box) {
+              final collapsed = box.maxHeight <
+                  MediaQuery.paddingOf(context).top + kToolbarHeight + 40;
+              return FlexibleSpaceBar(
               expandedTitleScale: 1.3,
               titlePadding: const EdgeInsetsDirectional.only(
                 start: 56,
@@ -364,7 +372,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
               title: Text(
                 name,
                 textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
-                maxLines: 2,
+                maxLines: collapsed ? 1 : 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
@@ -382,7 +390,8 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                   color: Colors.white.withValues(alpha: 0.7),
                 ),
               ),
-            ),
+            );
+            }),
           ),
 
           // Workout Detail Section
@@ -711,7 +720,10 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                                         ),
                                       )
                                       : Text(
-                                        l10n.workoutDetailsIDidThis,
+                                        // Says why it is greyed out once logged.
+                                        _loggedMinutes != null
+                                            ? l10n.workoutDetailsLoggedButton
+                                            : l10n.workoutDetailsIDidThis,
                                         style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
@@ -771,6 +783,7 @@ class _WorkoutDetailsScreenState extends State<WorkoutDetailsScreen> {
                             ),
                           if (_loggedWorkout != null && !_addWorkoutFailed)
                             Padding(
+                              key: _storyKey,
                               padding: const EdgeInsets.only(top: 12),
                               child: Row(
                                 children: [

@@ -90,11 +90,18 @@ class _UndoSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // Columns grow with large text (up to 1.5x), and words shrink rather than
+    // break mid-word ("Gradi-ent") or wrap ("80\n%").
+    final grow = MediaQuery.textScalerOf(context).scale(10).clamp(10, 15) / 10;
     return Row(
       children: [
         SizedBox(
-          width: 92,
-          child: Text(label, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13)),
+          width: 92 * grow,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(label, maxLines: 1, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13)),
+          ),
         ),
         Expanded(
           child: Slider(
@@ -108,11 +115,16 @@ class _UndoSlider extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 40,
-          child: Text(
-            display ?? '',
-            textAlign: TextAlign.end,
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+          width: 40 * grow,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(
+              display ?? '',
+              maxLines: 1,
+              textAlign: TextAlign.end,
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+            ),
           ),
         ),
       ],

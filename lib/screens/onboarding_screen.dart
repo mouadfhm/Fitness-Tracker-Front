@@ -447,7 +447,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            bmr > 0 ? l10n.onboardingKcalValue(bmr.toStringAsFixed(0)) : '—',
+            bmr > 0 ? l10n.onboardingKcalValue(formatNumber(context, bmr.round())) : '—',
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF78350F)),
           ),
           Text(
@@ -501,7 +501,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            tdee > 0 ? l10n.onboardingKcalPerDayValue(tdee.toStringAsFixed(0)) : '—',
+            tdee > 0 ? l10n.onboardingKcalPerDayValue(formatNumber(context, tdee.round())) : '—',
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
           ),
           Text(
@@ -554,7 +554,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            target > 0 ? l10n.onboardingKcalValue(target.toStringAsFixed(0)) : '—',
+            target > 0 ? l10n.onboardingKcalValue(formatNumber(context, target.round())) : '—',
             style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFFDC2626)),
           ),
           if (tdee > 0)
@@ -594,8 +594,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+    // Back / Next stay pinned under the scrolling form, so they are never
+    // pushed off screen by large text or hidden by the keyboard.
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -608,8 +613,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           infoCard,
           const SizedBox(height: 20),
           content,
-          const SizedBox(height: 28),
-          Row(
+        ],
+      ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+          child: Row(
             children: [
               if (onBack != null) ...[
                 Expanded(
@@ -647,8 +657,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

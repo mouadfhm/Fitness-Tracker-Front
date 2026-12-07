@@ -47,6 +47,8 @@ class _FoodsScreenState extends State<FoodsScreen>
   /// Opens a food. If it gets logged and we're picking for Home, go straight
   /// back to Home with the confirmation; otherwise just show it here.
   Future<void> _openFood(Food food) async {
+    // Closed first, or the keyboard comes back with the search field on return.
+    FocusManager.instance.primaryFocus?.unfocus();
     final added = await Navigator.push<String>(
       context,
       MaterialPageRoute(
@@ -118,6 +120,8 @@ class _FoodsScreenState extends State<FoodsScreen>
   /// Opens the live meal scanner; when it logs a meal, says so here (or goes
   /// back to Home with the message when picking for a meal).
   Future<void> _scanMeal() async {
+    // Closed first, or the keyboard comes back with the search field on return.
+    FocusManager.instance.primaryFocus?.unfocus();
     final added = await Navigator.push<String>(
       context,
       MaterialPageRoute(builder: (_) => const MealScanScreen()),
@@ -146,6 +150,8 @@ class _FoodsScreenState extends State<FoodsScreen>
 
   /// Navigates to NewFoodScreen. On return, refresh the provider.
   Future<void> _goToNewFood() async {
+    // Closed first, or the keyboard comes back with the search field on return.
+    FocusManager.instance.primaryFocus?.unfocus();
     await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const NewFoodScreen()),
@@ -448,6 +454,9 @@ class _FoodsScreenState extends State<FoodsScreen>
                                     ),
                                   )
                                   : ListView.builder(
+                                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                                      // Room under the last card for the "New food" button.
+                                      padding: const EdgeInsets.only(bottom: 88),
                                     key: const PageStorageKey<String>(
                                       'food_list',
                                     ),

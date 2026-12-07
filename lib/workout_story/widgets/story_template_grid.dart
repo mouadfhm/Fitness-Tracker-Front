@@ -129,7 +129,8 @@ class StoryTemplateGrid extends StatelessWidget {
                 Text(
                   storyLayoutName(l10n, t.layout),
                   textAlign: TextAlign.center,
-                  maxLines: 1,
+                  // Two lines: at large text "Panel below" was cut to "Panel…".
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
                 ),
