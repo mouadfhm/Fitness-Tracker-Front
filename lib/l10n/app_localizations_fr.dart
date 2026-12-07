@@ -1735,6 +1735,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get workoutDetailsIDidThis => 'Je l\'ai fait';
 
   @override
+  String get workoutDetailsLoggedButton => '✓ Enregistrée';
+
+  @override
   String get exerciseSelectionAllBodyParts => 'Toutes';
 
   @override
@@ -3207,6 +3210,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeCopyFrom => 'Copier depuis…';
+
+  @override
+  String get homeRepeatTomorrowHint =>
+      'Demain, répétez ce repas ici en un geste';
 
   @override
   String repeatMealTitle(String meal) {

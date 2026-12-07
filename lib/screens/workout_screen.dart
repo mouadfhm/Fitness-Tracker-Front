@@ -432,6 +432,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                       // labels in half at large text.
                       height: MediaQuery.textScalerOf(context).scale(20) + 22,
                       child: ListView.builder(
+                        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                         scrollDirection: Axis.horizontal,
                         itemCount: provider.categories.length,
                         itemBuilder: (context, index) {
@@ -647,6 +648,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: GestureDetector(
                                 onTap: () {
+                                  FocusManager.instance.primaryFocus?.unfocus();
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(

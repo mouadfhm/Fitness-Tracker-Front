@@ -103,6 +103,22 @@ class ExercisesProvider extends ChangeNotifier {
                 description.contains(_searchQuery.toLowerCase()) ||
                 displayName.contains(_searchQuery.toLowerCase());
           }).toList();
+      // Names that start with the search come first: "course" lists
+      // "Course à pied" before "Cyclisme, course".
+      final q = _searchQuery.toLowerCase().trim();
+      int rank(dynamic workout) {
+        final shown = (workout['display_name'] ?? workout['name'])?.toString().toLowerCase() ?? '';
+        if (shown.startsWith(q)) return 0;
+        if (RegExp('(^|[^\\p{L}])${RegExp.escape(q)}', unicode: true).hasMatch(shown)) return 1;
+        if (shown.contains(q)) return 2;
+        return 3;
+      }
+      final ranks = {for (final w in temp) w: rank(w)};
+      final order = {for (var i = 0; i < temp.length; i++) temp[i]: i};
+      temp.sort((a, b) {
+        final byRank = ranks[a]!.compareTo(ranks[b]!);
+        return byRank != 0 ? byRank : order[a]!.compareTo(order[b]!);
+      });
     }
     _filteredWorkouts = temp;
   }

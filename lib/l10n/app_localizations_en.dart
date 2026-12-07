@@ -1692,6 +1692,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutDetailsIDidThis => 'I did this';
 
   @override
+  String get workoutDetailsLoggedButton => '✓ Logged';
+
+  @override
   String get exerciseSelectionAllBodyParts => 'All';
 
   @override
@@ -3130,6 +3133,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeCopyFrom => 'Copy from…';
+
+  @override
+  String get homeRepeatTomorrowHint =>
+      'Tomorrow, repeat this meal here in one tap';
 
   @override
   String repeatMealTitle(String meal) {

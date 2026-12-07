@@ -2981,6 +2981,12 @@ abstract class AppLocalizations {
   /// **'I did this'**
   String get workoutDetailsIDidThis;
 
+  /// No description provided for @workoutDetailsLoggedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ Logged'**
+  String get workoutDetailsLoggedButton;
+
   /// No description provided for @exerciseSelectionAllBodyParts.
   ///
   /// In en, this message translates to:
@@ -5386,6 +5392,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy from…'**
   String get homeCopyFrom;
+
+  /// No description provided for @homeRepeatTomorrowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow, repeat this meal here in one tap'**
+  String get homeRepeatTomorrowHint;
 
   /// No description provided for @repeatMealTitle.
   ///

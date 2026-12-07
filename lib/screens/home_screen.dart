@@ -339,7 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          goal <= 0 ? '${eaten.round()}' : '${left.abs().round()}',
+                          formatNumber(context, goal <= 0 ? eaten.round() : left.abs().round()),
                           style: TextStyle(
                             fontSize: 40,
                             fontWeight: FontWeight.bold,
@@ -494,6 +494,9 @@ class _HomeScreenState extends State<HomeScreen> {
       // yesterday's, or any version from the last 30 days, in a tap or two.
       final versions = foods.isEmpty ? pastMealVersions(_pastMeals, mealTime) : const <PastMeal>[];
       final yesterdays = versions.where((v) => v.date == yesterday).firstOrNull;
+      // First time this meal is logged: say where the repeat button will be,
+      // since it only shows on an empty meal once there is a past one.
+      final firstTime = foods.isNotEmpty && pastMealVersions(_pastMeals, mealTime).isEmpty;
       final totals = MealTotals()..addFoods(foods);
       final names = foods.map((f) => localizedName(f)).toList();
       final summary = names.isEmpty
@@ -528,7 +531,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (foods.isNotEmpty) ...[
                             const SizedBox(width: 8),
                             Text(
-                              '${totals.calories.round()} kcal',
+                              '${formatNumber(context, totals.calories.round())} kcal',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
@@ -545,6 +548,22 @@ class _HomeScreenState extends State<HomeScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
                       ),
+                      if (firstTime)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Row(
+                            children: [
+                              Icon(Icons.replay, size: 14, color: colorScheme.primary),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  l10n.homeRepeatTomorrowHint,
+                                  style: TextStyle(fontSize: 12, color: colorScheme.primary),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       if (versions.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
