@@ -6,8 +6,11 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:intl/intl.dart';
+import '../utils/age_gate.dart';
 import 'token_service.dart';
 import 'navigation_service.dart';
+import 'firebase_service.dart';
 import '../utils/l10n.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -56,12 +59,16 @@ class ApiService {
     }
   }
 
+  /// [birthDate] lets the server refuse anyone under [minimumAge] before an
+  /// account exists; [healthDataConsent] records the box ticked on the form.
   Future<Map<String, dynamic>> register(
     String name,
     String email,
     String password,
-    String confirmPassword,
-  ) async {
+    String confirmPassword, {
+    DateTime? birthDate,
+    bool healthDataConsent = false,
+  }) async {
     final response = await http.post(
       Uri.parse("$baseUrl/register"),
       // Accept: JSON makes Laravel answer validation errors with a 422 instead
@@ -72,6 +79,8 @@ class ApiService {
         "email": email,
         "password": password,
         "password_confirmation": confirmPassword,
+        if (birthDate != null) "birth_date": DateFormat('yyyy-MM-dd').format(birthDate),
+        if (healthDataConsent) "health_data_consent": true,
       }),
     );
 
@@ -84,7 +93,7 @@ class ApiService {
       return data;
     } else if (response.statusCode == 422) {
       throw UserFacingException(
-        _serverMessage(response) ?? appL10n.apiCheckDetails,
+        _validationMessage(response) ?? appL10n.apiCheckDetails,
       );
     } else if (response.statusCode == 429) {
       throw UserFacingException(appL10n.apiTooManyAttempts);
@@ -169,6 +178,25 @@ class ApiService {
     throw Exception("Failed to reset password: ${response.body}");
   }
 
+  /// What to tell the person about a 422 from register or the profile:
+  /// Laravel lists the problems by field under "errors" (in English), so the
+  /// ones the app can explain are said in its own words.
+  String? _validationMessage(http.Response response) {
+    try {
+      final data = jsonDecode(response.body);
+      final errors = data is Map ? data['errors'] : null;
+      if (errors is Map) {
+        if (errors.containsKey('birth_date') || errors.containsKey('age')) {
+          return appL10n.ageGateTooYoung(minimumAge);
+        }
+        if ('${errors['email']}'.contains('taken')) {
+          return appL10n.registerEmailTaken;
+        }
+      }
+    } catch (_) {}
+    return _serverMessage(response);
+  }
+
   /// The "message" field Laravel puts in error responses, if any.
   String? _serverMessage(http.Response response) {
     try {
@@ -178,8 +206,23 @@ class ApiService {
     return null;
   }
 
-  /// Optional: clear token on logout
+  /// Signs out on the server too: the token stops working there at once and
+  /// the server forgets this phone, so it gets no more notifications for this
+  /// account. When the server can't be reached the phone still signs out; the
+  /// push token is deleted at Firebase either way.
   Future<void> logout() async {
+    final token = await TokenService.getToken();
+    if (token != null) {
+      try {
+        await http.post(
+          Uri.parse("$baseUrl/logout"),
+          headers: {'Accept': 'application/json', 'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 8));
+      } catch (e) {
+        debugPrint('Logout request failed, signing out on this phone only: $e');
+      }
+    }
+    await forgetPushToken();
     await TokenService.deleteToken();
   }
 
@@ -327,6 +370,7 @@ class ApiService {
     if (response.statusCode != 200) {
       throw Exception('Failed to delete account: ${response.body}');
     }
+    await forgetPushToken();
     await TokenService.deleteToken();
   }
 
@@ -365,8 +409,26 @@ class ApiService {
     _checkUnauthorized(response);
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
+    } else if (response.statusCode == 422) {
+      final message = _validationMessage(response);
+      if (message != null) throw UserFacingException(message);
+      throw Exception('Failed to update profile: ${response.body}');
     } else {
       throw Exception('Failed to update profile: ${response.body}');
+    }
+  }
+
+  /// Records the consent to keep health data, for an account made before the
+  /// sign-up form asked for it.
+  Future<void> giveHealthConsent() async {
+    final token = await _requireToken();
+    final response = await http.post(
+      Uri.parse('$baseUrl/profile/health-consent'),
+      headers: {'Accept': 'application/json', 'Authorization': 'Bearer $token'},
+    );
+    _checkUnauthorized(response);
+    if (response.statusCode != 200) {
+      throw Exception('Failed to save consent: ${response.body}');
     }
   }
 
@@ -648,33 +710,20 @@ class ApiService {
     }
   }
 
-  //updateFoodInMeal
-  Future<Map<String, dynamic>> updateFoodInMeal(
-    int mealId,
-    DateTime date,
-    String mealTime,
-    int foodId,
-    double quantity,
-  ) async {
+  /// Changes how many grams of one food a logged meal holds.
+  Future<void> updateFoodEntry(int mealId, int entryId, double quantity) async {
     final token = await _requireToken();
     final response = await http.put(
-      Uri.parse('$baseUrl/meals/$mealId'),
+      Uri.parse('$baseUrl/meals/$mealId/food-entries/$entryId'),
       headers: {
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
         'Authorization': 'Bearer $token',
       },
-      body: jsonEncode({
-        'meal_time': mealTime,
-        'date': date,
-        'foods': [
-          {'food_id': foodId, 'quantity': quantity},
-        ],
-      }),
+      body: jsonEncode({'quantity': quantity}),
     );
     _checkUnauthorized(response);
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      return jsonDecode(response.body);
-    } else {
+    if (response.statusCode != 200) {
       throw Exception('Failed to update food in meal: ${response.body}');
     }
   }
@@ -1042,28 +1091,6 @@ Future<Map<String, dynamic>> storeCustomWorkout(
     }
   }
 
-  //update schedule workout
-  Future<Map<String, dynamic>> updateScheduleWorkout(
-    int scheduleWorkoutId,
-    String scheduledAt,
-  ) async {
-    final token = await _requireToken();
-    final response = await http.put(
-      Uri.parse('$baseUrl/v2/workouts/scheduled-workouts/$scheduleWorkoutId'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-      body: jsonEncode({'scheduled_at': scheduledAt}),
-    );
-
-    _checkUnauthorized(response);
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
-    } else {
-      throw Exception('Failed to update schedule workout: ${response.body}');
-    }
-  }
 // delete schedule workout
   Future<void> deleteScheduleWorkout(int scheduleWorkoutId) async {
     final token = await _requireToken();
@@ -1082,27 +1109,6 @@ Future<Map<String, dynamic>> storeCustomWorkout(
       throw Exception('Failed to delete schedule workout: ${response.body}');
     }
 }
-  //fetch schedule workout
-  Future<Map<String, dynamic>> fetchScheduleWorkout(
-    int scheduleWorkoutId,
-  ) async {
-    final token = await _requireToken();
-    final response = await http.get(
-      Uri.parse('$baseUrl/v2/workouts/scheduled-workouts/$scheduleWorkoutId'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-
-    _checkUnauthorized(response);
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
-    } else {
-      throw Exception('Failed to fetch schedule workout: ${response.body}');
-    }
-  }
-
   //store weekly workouts
   Future<Map<String, dynamic>> storeWeeklyWorkouts(
     String name,

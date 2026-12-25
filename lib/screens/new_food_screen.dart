@@ -61,12 +61,15 @@ class _NewFoodScreenState extends State<NewFoodScreen> {
     }
   }
 
+  /// [max] is per 100 g, the same limits as the server: pure fat is about
+  /// 900 kcal, and 100 g of food can't hold more than 100 g of one nutrient.
   Widget _buildNutritionField({
     required TextEditingController controller,
     required String labelText,
     required String unit,
     required IconData icon,
     required Color color,
+    required int max,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
@@ -110,6 +113,9 @@ class _NewFoodScreenState extends State<NewFoodScreen> {
           final number = double.tryParse(value);
           if (number == null || number < 0) {
             return l10n.newFoodInvalidNumber;
+          }
+          if (number > max) {
+            return l10n.newFoodMaxPer100g('$max', unit);
           }
           return null;
         },
@@ -181,6 +187,17 @@ class _NewFoodScreenState extends State<NewFoodScreen> {
                     ),
                   ),
 
+                  // Every food is stored per 100 g, so the values are too.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12, bottom: 2),
+                    child: Text(
+                      l10n.foodDetailsNutritionPer100g,
+                      style: TextStyle(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                   // Nutrition Fields (macro colors are intentional semantic colors)
                   _buildNutritionField(
                     controller: _caloriesController,
@@ -188,6 +205,7 @@ class _NewFoodScreenState extends State<NewFoodScreen> {
                     unit: 'kcal',
                     icon: Icons.local_fire_department,
                     color: Colors.red.shade400,
+                    max: 1000,
                   ),
                   _buildNutritionField(
                     controller: _proteinController,
@@ -195,6 +213,7 @@ class _NewFoodScreenState extends State<NewFoodScreen> {
                     unit: 'g',
                     icon: Icons.fitness_center,
                     color: Colors.blue.shade400,
+                    max: 100,
                   ),
                   _buildNutritionField(
                     controller: _carbsController,
@@ -202,6 +221,7 @@ class _NewFoodScreenState extends State<NewFoodScreen> {
                     unit: 'g',
                     icon: Icons.grain,
                     color: Colors.green.shade400,
+                    max: 100,
                   ),
                   _buildNutritionField(
                     controller: _fatsController,
@@ -209,6 +229,7 @@ class _NewFoodScreenState extends State<NewFoodScreen> {
                     unit: 'g',
                     icon: Icons.water_drop,
                     color: Colors.orange.shade400,
+                    max: 100,
                   ),
 
                   // Error Message

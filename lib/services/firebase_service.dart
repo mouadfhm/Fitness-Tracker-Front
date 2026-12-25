@@ -115,6 +115,20 @@ Future<void> setupFCM(ApiService api) async {
   }
 }
 
+/// Stops this phone getting notifications for the account that is signing
+/// out. The token is deleted at Firebase, so a send to it fails even when the
+/// server never heard about the logout (offline); signing in again makes and
+/// registers a new one.
+Future<void> forgetPushToken() async {
+  _api = null;
+  try {
+    if (Firebase.apps.isEmpty) return;
+    await FirebaseMessaging.instance.deleteToken().timeout(const Duration(seconds: 5));
+  } catch (e) {
+    debugPrint('FCM: could not delete the token: $e');
+  }
+}
+
 /// Sends this device's push token to the backend.
 ///
 /// On iOS, FCM can only issue a token once Apple has handed the app its APNs

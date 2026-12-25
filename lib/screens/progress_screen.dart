@@ -61,8 +61,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
       return;
     }
 
-    final weight = double.tryParse(weightText);
-    if (weight == null) {
+    // "72,5" from a French keyboard too. The range is the server's.
+    final weight = double.tryParse(weightText.replaceAll(',', '.'));
+    if (weight == null || weight < 20 || weight > 400) {
       _showSnackBar(l10n.progressInvalidWeight);
       return;
     }

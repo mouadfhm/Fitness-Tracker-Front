@@ -10,6 +10,7 @@ import '../providers/profile_provider.dart';
 import 'main_shell.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/number_format.dart';
+import '../utils/age_gate.dart';
 
 class OnboardingScreen extends StatefulWidget {
   final Map<String, dynamic> initialData;
@@ -85,11 +86,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _pickBirthDate() async {
     final now = DateTime.now();
+    // Nobody younger than the minimum age can use the app (the server checks
+    // too). An account from before that rule keeps its own date selectable.
+    var lastDate = latestAllowedBirthDate(now);
+    final current = _birthDate;
+    if (current != null && current.isAfter(lastDate)) lastDate = current;
+    final initial = current ?? DateTime(now.year - 25, now.month, now.day);
     final picked = await showAdaptiveDatePicker(
       context: context,
-      initialDate: _birthDate ?? DateTime(now.year - 25, now.month, now.day),
+      initialDate: initial.isAfter(lastDate) ? lastDate : initial,
       firstDate: DateTime(1900),
-      lastDate: now,
+      lastDate: lastDate,
     );
     if (picked != null) setState(() => _birthDate = picked);
   }
@@ -347,9 +354,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         final age = _age;
         final weight = _weightKg;
         final height = _heightCm;
+        // The same ranges the server accepts, so it never refuses what
+        // passed here.
         if (_birthDate == null || age <= 0 || age > 120 ||
-            weight <= 0 || weight > 500 ||
-            height <= 0 || height > 300) {
+            weight < 20 || weight > 400 ||
+            height < 50 || height > 272) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(l10n.onboardingFillStats),

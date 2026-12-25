@@ -1,4 +1,5 @@
 // import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, debugPrint, defaultTargetPlatform;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'food_cache.dart';
 // ignore: deprecated_member_use, avoid_web_libraries_in_flutter
@@ -17,11 +18,28 @@ class TokenService {
   }
 
   /// Read token (returns null if no token found)
+  ///
+  /// A token that can't be read counts as no token, so the app still starts
+  /// (on the sign-in screen) instead of stopping on a blank one. On Android
+  /// that means the keystore key is gone, for example after the storage came
+  /// back from another phone's backup, so the unreadable data is cleared. On
+  /// iOS the keychain is only locked for now (the phone was not unlocked
+  /// since it restarted), so the token is kept for the next launch.
   static Future<String?> getToken() async {
     // if (kIsWeb) {
     //   return html.window.localStorage['token'];
     // } else {
-    return await _secureStorage.read(key: 'token');
+    try {
+      return await _secureStorage.read(key: 'token');
+    } catch (e) {
+      debugPrint('Stored sign-in unreadable: $e');
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        try {
+          await _secureStorage.deleteAll();
+        } catch (_) {}
+      }
+      return null;
+    }
     // }
   }
 
