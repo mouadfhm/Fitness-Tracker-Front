@@ -32,44 +32,44 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  http: ^1.3.0
+  http: ^1.7.0
   flutter_secure_storage: ^9.2.4
-  provider: ^6.1.1
-  universal_html: ^2.2.4
-  fl_chart: ^0.70.2
+  provider: ^6.1.6
+  universal_html: ^2.3.0
+  fl_chart: ^1.3.2
   intl: ^0.20.2
   cupertino_icons: ^1.0.8
-  barcode_scan2: ^4.5.0
+  barcode_scan2: ^4.9.0
   cached_network_image: ^3.4.1
   flutter_dotenv: ^5.2.1
   image_picker: ^0.8.7+5  # For selecting profile pictures
-  shared_preferences: ^2.1.1  # For saving settings
-  url_launcher: ^6.1.11  # For launching external links/URLs
+  shared_preferences: ^2.5.6  # For saving settings
+  url_launcher: ^6.3.3  # For launching external links/URLs
   file: 7.0.1  # For handling File objects
-  firebase_core: ^4.1.1
+  firebase_core: ^4.15.2
   firebase_messaging: ^16.0.2
-  google_mobile_ads: ^9.1.0
-  flutter_local_notifications: ^22.2.0
+  google_mobile_ads: ^9.3.0
+  flutter_local_notifications: ^23.2.0
   # Reads the device's IANA timezone so the backend can send reminders at the
   # right local hour. The `timezone` package is already here transitively via
   # flutter_local_notifications, but that is the tz *database* — it cannot say
   # which zone this device is in, which is the only thing needed here.
-  flutter_timezone: ^5.1.0
+  flutter_timezone: ^5.1.1
   file_picker: ^10.3.10  # For export/import of workout program JSON files
-  camera: ^0.12.1  # Live preview and frames for the meal scanner
+  camera: ^0.12.2  # Live preview and frames for the meal scanner
   image: ^4.5.4  # Uprights and shrinks meal-scanner frames before upload
-  http_parser: ^4.1.2  # Content type of the meal-scanner frame upload
+  http_parser: ^4.1.3  # Content type of the meal-scanner frame upload
   # Workout stories: the rendered PNG goes to a temporary file (path_provider,
   # already here transitively), then to the system share sheet (share_plus) or
   # the photo gallery (gal, which needs no storage permission on Android 10+).
-  path_provider: ^2.1.5
+  path_provider: ^2.1.7
   share_plus: ^12.0.2  # 13.x needs win32 6, which file_picker 10.3.x (held, see build notes) cannot use
   gal: ^2.3.3
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
 dev_dependencies:
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
