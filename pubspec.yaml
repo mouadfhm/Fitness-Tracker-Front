@@ -46,7 +46,7 @@ dependencies:
   shared_preferences: ^2.1.1  # For saving settings
   url_launcher: ^6.1.11  # For launching external links/URLs
   file: 7.0.1  # For handling File objects
-  firebase_core: ^4.1.1
+  firebase_core: ^4.15.2
   firebase_messaging: ^16.0.2
   google_mobile_ads: ^9.1.0
   flutter_local_notifications: ^22.2.0
