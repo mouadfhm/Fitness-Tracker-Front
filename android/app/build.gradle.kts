@@ -35,7 +35,7 @@ android {
     namespace = "com.mouadfhm.fitness_tracker_front"
 
     // Compile/target SDK set to 36 (Android 16) per Play requirements
-    compileSdk = 36
+    compileSdk = 37 // flutter_local_notifications 23 and androidx.core 1.19 need it; targetSdk is separate
     ndkVersion = "28.2.13676358"
 
     compileOptions {
