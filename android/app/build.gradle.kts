@@ -67,7 +67,15 @@ android {
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            // The upload key when android/key.properties exists (CI writes it
+            // from secrets). Without it, as in a Dependabot pull request, the
+            // debug key signs so the build still runs; Play refuses a bundle
+            // signed that way, so it can't be uploaded by mistake.
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             // Ship native debug symbols in the bundle so Play can symbolicate
             // native crashes and ANRs (Play warns when they're missing).
             ndk {

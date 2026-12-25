@@ -85,7 +85,11 @@ jobs:
           PROD_BASE_URL: ${{ vars.PROD_BASE_URL || 'https://api.mouadfhm.duckdns.org/api' }}
         run: .github/scripts/write-env.sh
 
-      # build.gradle.kts signs release builds with android/key.properties.
+      # build.gradle.kts signs release builds with android/key.properties, or
+      # with the debug key when there is none. Pull requests from Dependabot
+      # (and forks) get no repository secrets: they build with the debug key,
+      # only to check that the app still builds. Nothing is uploaded from a
+      # pull request, and a tag or manual run without the key still stops.
       - name: Write upload keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -95,6 +99,10 @@ jobs:
         run: |
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!name}" ]; then
+              if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+                echo "::notice::No upload key for this pull request (Dependabot and forks get no secrets), so it builds with the debug key."
+                exit 0
+              fi
               echo "::error::The ANDROID_$name secret is missing."
               exit 1
             fi
@@ -129,4 +137,6 @@ jobs:
 
       - name: Remove signing files
         if: always()
-        run: rm -f "$KEYSTORE_PATH" android/key.properties .env.production .env.development
+        run: |
+          if [ -n "${KEYSTORE_PATH:-}" ]; then rm -f "$KEYSTORE_PATH"; fi
+          rm -f android/key.properties .env.production .env.development
