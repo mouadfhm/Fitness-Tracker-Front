@@ -1,0 +1,6 @@
+/* Permission texts in English. Keep in step with Info.plist (the fallback)
+   and fr.lproj/InfoPlist.strings. */
+"NSCameraUsageDescription" = "The camera is used to scan food barcodes and to take a photo for a workout story.";
+"NSPhotoLibraryUsageDescription" = "Your photo library is used only if you choose a profile picture or a photo for a workout story.";
+"NSPhotoLibraryAddUsageDescription" = "Workout stories you create are saved to your photo library when you tap Save.";
+"NSUserTrackingUsageDescription" = "Allowing tracking lets Google show you ads that fit your interests. Your meals, workouts and body measurements are never used for ads. You see ads either way.";

@@ -53,6 +53,7 @@ Future<DateTime?> showAdaptiveDatePicker({
   required DateTime firstDate,
   required DateTime lastDate,
   TransitionBuilder? builder,
+  DatePickerMode initialDatePickerMode = DatePickerMode.day,
 }) {
   if (!_isCupertino(context)) {
     return showDatePicker(
@@ -61,6 +62,7 @@ Future<DateTime?> showAdaptiveDatePicker({
       firstDate: firstDate,
       lastDate: lastDate,
       builder: builder,
+      initialDatePickerMode: initialDatePickerMode,
     );
   }
   DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);

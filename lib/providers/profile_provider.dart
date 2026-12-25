@@ -3,7 +3,7 @@ import 'dart:io';
 import '../utils/friendly_error.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_tracker_app/services/api_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/profile_photo_store.dart';
 
 class ProfileProvider extends ChangeNotifier {
   final ApiService _apiService = ApiService();
@@ -25,15 +25,12 @@ class ProfileProvider extends ChangeNotifier {
     
     try {
       final data = await _apiService.getProfile();
-      
-      // Get custom profile picture path from local storage if it exists
-      final prefs = await SharedPreferences.getInstance();
-      final customProfilePic = prefs.getString('profile_picture_path');
-      
-      if (customProfilePic != null && customProfilePic.isNotEmpty) {
-        data['custom_profile_pic'] = customProfilePic;
-      }
-      
+
+      // The photo is kept on the phone, per account.
+      final userId = data['id'];
+      final photo = userId == null ? null : await ProfilePhotoStore.pathFor(userId);
+      if (photo != null) data['custom_profile_pic'] = photo;
+
       _profileData = data;
     } catch (e) {
       _errorMessage = "We couldn't load your profile. ${friendlyError(e)}";
@@ -43,7 +40,8 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
   
-  /// Update profile picture.
+  /// Update profile picture: a copy is kept on the phone for this account
+  /// (it is not uploaded).
   Future<void> updateProfilePicture(String imagePath) async {
     try {
       // Check if file exists
@@ -51,19 +49,12 @@ class ProfileProvider extends ChangeNotifier {
       if (!await file.exists()) {
         throw Exception('Selected image does not exist');
       }
-      
-      // In a real app, you might upload this to a server
-      // await _apiService.uploadProfilePicture(file);
-      
-      // Store the path in local storage for now
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('profile_picture_path', imagePath);
-      
-      // Update the profile data
-      if (_profileData != null) {
-        _profileData!['custom_profile_pic'] = imagePath;
-        notifyListeners();
-      }
+      final userId = _profileData?['id'];
+      if (userId == null) throw Exception('Profile not loaded');
+
+      final saved = await ProfilePhotoStore.save(userId, imagePath);
+      _profileData!['custom_profile_pic'] = saved;
+      notifyListeners();
     } catch (e) {
       _errorMessage = "Couldn't update your photo. ${friendlyError(e)}";
       notifyListeners();
@@ -94,6 +85,17 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
   
+  /// Deletes the photo kept on the phone for [userId] (by default the loaded
+  /// account), once that account is deleted.
+  Future<void> forgetLocalPhoto([Object? userId]) async {
+    final id = userId ?? _profileData?['id'];
+    if (id == null) return;
+    try {
+      await ProfilePhotoStore.remove(id);
+    } catch (_) {}
+    _profileData?.remove('custom_profile_pic');
+  }
+
   /// Reset profile data (for testing or logout).
   void resetProfile() {
     _profileData = null;

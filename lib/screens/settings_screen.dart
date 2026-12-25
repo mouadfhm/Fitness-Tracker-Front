@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../services/api_service.dart';
 import '../services/firebase_service.dart';
 import 'package:fitness_tracker_app/providers/theme_provider.dart';
+import '../providers/profile_provider.dart';
 import 'login_screen.dart';
 import '../utils/privacy_policy.dart';
 import '../services/ads_service.dart';
@@ -484,7 +485,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
 
     try {
+      final profile = Provider.of<ProfileProvider>(context, listen: false);
       await _apiService.deleteAccount();
+      await profile.forgetLocalPhoto();
 
       if (!mounted) return;
 

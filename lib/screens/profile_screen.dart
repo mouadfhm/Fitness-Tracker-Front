@@ -80,7 +80,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _selectProfileImage() async {
     try {
       final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+      // Shown as a small circle: a phone-camera original would only take
+      // space on the phone.
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
 
       if (image != null) {
         if (!mounted) return;

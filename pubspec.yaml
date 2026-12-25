@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 2.0.2+10
+version: 2.1.0+10
 
 environment:
   sdk: ^3.7.0
@@ -46,8 +46,8 @@ dependencies:
   shared_preferences: ^2.1.1  # For saving settings
   url_launcher: ^6.1.11  # For launching external links/URLs
   file: 7.0.1  # For handling File objects
-  firebase_core: any
-  firebase_messaging: any
+  firebase_core: ^4.1.1
+  firebase_messaging: ^16.0.2
   google_mobile_ads: ^9.1.0
   flutter_local_notifications: ^22.2.0
   # Reads the device's IANA timezone so the backend can send reminders at the
@@ -115,7 +115,6 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - lib/assets/
-    - lib/assets/foods.json
     - .env.development
     - .env.production
 

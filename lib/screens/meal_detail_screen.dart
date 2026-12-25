@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../utils/number_format.dart';
 import '../utils/adaptive.dart';
 import '../utils/labels.dart';
+import '../utils/friendly_error.dart';
 import '../utils/l10n.dart';
 import '../l10n/app_localizations.dart';
 
@@ -58,6 +59,47 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     if (_foods.isEmpty && mounted) {
       // Return to previous screen if no foods left
       Navigator.of(context).pop();
+    }
+  }
+
+  /// Changes the grams of one logged food. The new amount is written into
+  /// the same food map the previous screen holds, so it shows there too.
+  Future<void> _editQuantity(int index) async {
+    final food = _foods[index];
+    final pivot = food['pivot'];
+    final entryId = pivot['id'];
+    if (entryId == null) return;
+    final quantity = await showModalBottomSheet<double>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _QuantitySheet(
+        foodName: localizedName(food),
+        initial: (pivot['quantity'] as num).toDouble(),
+      ),
+    );
+    if (quantity == null || !mounted) return;
+    try {
+      await _apiService.updateFoodEntry(
+        (pivot['meal_id'] as num).toInt(),
+        (entryId as num).toInt(),
+        quantity,
+      );
+      if (!mounted) return;
+      setState(() => pivot['quantity'] = quantity);
+      widget.onFoodsUpdated?.call(_foods);
+    } catch (e) {
+      if (!mounted) return;
+      final colorScheme = Theme.of(context).colorScheme;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.mealDetailUpdateFailed(friendlyError(e)),
+            style: TextStyle(color: colorScheme.onError),
+          ),
+          backgroundColor: colorScheme.error,
+        ),
+      );
     }
   }
 
@@ -288,6 +330,17 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                                       ),
                                     ),
                                   ),
+                                  if (food['pivot']['id'] != null)
+                                    IconButton(
+                                      key: Key('edit_quantity_$index'),
+                                      tooltip: l10n.mealDetailEditTooltip,
+                                      icon: Icon(
+                                        Icons.edit_outlined,
+                                        color: theme.colorScheme.onSurfaceVariant,
+                                        size: 22,
+                                      ),
+                                      onPressed: () => _editQuantity(index),
+                                    ),
                                   IconButton(
                                     tooltip: l10n.mealDetailRemoveFoodTooltip,
                                     icon: Icon(
@@ -494,6 +547,99 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
               color: color,
               fontSize: 14,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Asks for a new amount in grams; pops with it, or with nothing on cancel.
+/// A bottom sheet rather than a dialog: the iOS-style dialog has no Material
+/// ancestor for a text field.
+class _QuantitySheet extends StatefulWidget {
+  const _QuantitySheet({required this.foodName, required this.initial});
+
+  final String foodName;
+  final double initial;
+
+  @override
+  State<_QuantitySheet> createState() => _QuantitySheetState();
+}
+
+class _QuantitySheetState extends State<_QuantitySheet> {
+  late final TextEditingController _controller;
+  String? _error;
+
+  /// The same range the server accepts for one food in a meal.
+  static const double _min = 1;
+  static const double _max = 5000;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial;
+    _controller = TextEditingController(
+      text: initial == initial.roundToDouble() ? initial.toInt().toString() : initial.toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    // "12,5" as typed on a French keyboard, or "12.5".
+    final value = double.tryParse(_controller.text.trim().replaceAll(',', '.'));
+    if (value == null || value < _min || value > _max) {
+      setState(() => _error = AppLocalizations.of(context)!.mealDetailGramsRange);
+      return;
+    }
+    Navigator.of(context).pop(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            widget.foodName,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('quantity_field'),
+            controller: _controller,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _save(),
+            decoration: InputDecoration(
+              labelText: l10n.mealDetailQuantityLabel,
+              suffixText: 'g',
+              errorText: _error,
+              errorMaxLines: 2,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: _save,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: Text(l10n.mealDetailSaveAmount, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),

@@ -9,7 +9,7 @@ Supersedes `../2026-07-30-notification-delivery-foundation-design.md`.
 
 ## Shared context (read once per session)
 
-**Backend:** Laravel 12, at `~/apps/fitness-backend` on `ubuntu@84.8.223.140`. Runs as the
+**Backend:** Laravel 12, at `~/apps/fitness-backend` on the production server. Runs as the
 `fitness_app` Docker container, built from `~/apps/docker-compose.yml` (that compose file is not
 in any repo). Code changes require a rebuild:
 

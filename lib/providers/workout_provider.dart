@@ -156,33 +156,6 @@ class WorkoutProvider with ChangeNotifier {
     }
   }
   
-  // Update scheduled workout
-  Future<ScheduledWorkout?> updateScheduledWorkout(
-    int scheduleWorkoutId,
-    DateTime scheduledAt,
-  ) async {
-    _setLoading(true);
-    try {
-      final scheduledWorkout = await _workoutService.updateScheduleWorkout(
-        scheduleWorkoutId,
-        scheduledAt,
-      );
-      
-      // Refresh weekly plan if exists
-      if (_weeklyPlan != null) {
-        await fetchWeeklyWorkouts();
-      }
-      
-      notifyListeners();
-      return scheduledWorkout;
-    } catch (e) {
-      _setError("Couldn't update scheduled workout. ${friendlyError(e)}");
-      return null;
-    } finally {
-      _setLoading(false);
-    }
-  }
-  
   // Create weekly workout plan
   Future<bool> createWeeklyPlan(
     DateTime startDate,

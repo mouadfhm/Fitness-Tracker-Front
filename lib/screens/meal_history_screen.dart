@@ -8,13 +8,19 @@ import '../l10n/app_localizations.dart';
 
 /// Past days' meals. Home only shows today; older days live here so the main
 /// screen stays focused on what someone is doing right now.
-class MealHistoryScreen extends StatelessWidget {
+class MealHistoryScreen extends StatefulWidget {
   final List<dynamic> meals;
 
   const MealHistoryScreen({super.key, required this.meals});
 
   @override
+  State<MealHistoryScreen> createState() => _MealHistoryScreenState();
+}
+
+class _MealHistoryScreenState extends State<MealHistoryScreen> {
+  @override
   Widget build(BuildContext context) {
+    final meals = widget.meals;
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
@@ -82,12 +88,17 @@ class MealHistoryScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => MealDetailScreen(mealTime: mealTime, foods: foods),
-                          ),
-                        ),
+                        onTap: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => MealDetailScreen(mealTime: mealTime, foods: foods),
+                            ),
+                          );
+                          // A changed amount is written into these same
+                          // food maps: redraw the totals with it.
+                          if (mounted) setState(() {});
+                        },
                       );
                     }).toList(),
                   ),

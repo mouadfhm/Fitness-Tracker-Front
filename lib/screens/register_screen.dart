@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../utils/adaptive.dart';
+import '../utils/age_gate.dart';
 import '../utils/privacy_policy.dart';
 import '../services/api_service.dart';
 import '../services/firebase_service.dart';
@@ -30,23 +33,51 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
+  /// Asked before the account exists, so nobody under [minimumAge] gets one.
+  DateTime? _birthDate;
+
+  /// The explicit consent to keep health data, which the law asks for.
+  bool _healthConsent = false;
+
+  /// A neutral age question: the picker opens on this year's grid, not on a
+  /// date that is already old enough, and says nothing about the limit.
+  Future<void> _pickBirthDate(FormFieldState<DateTime> field) async {
+    final now = DateTime.now();
+    final picked = await showAdaptiveDatePicker(
+      context: context,
+      initialDate: _birthDate ?? now,
+      firstDate: DateTime(1900),
+      lastDate: now,
+      initialDatePickerMode: DatePickerMode.year,
+    );
+    if (picked == null) return;
+    setState(() => _birthDate = picked);
+    field.didChange(picked);
+  }
+
   Future<void> _register() async {
     if (!_submitted) setState(() => _submitted = true);
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isLoading = true);
     try {
+      final birthDate = _birthDate!;
       await _apiService.register(
         _nameController.text.trim(),
         _emailController.text.trim(),
         _passwordController.text.trim(),
         _confirmPasswordController.text.trim(),
+        birthDate: birthDate,
+        healthDataConsent: _healthConsent,
       );
       setupFCM(_apiService);
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => const OnboardingScreen(),
+          // The birthday is already given: the next step starts with it.
+          builder: (_) => OnboardingScreen(
+            initialData: {'birth_date': DateFormat('yyyy-MM-dd').format(birthDate)},
+          ),
         ),
       );
     } catch (e) {
@@ -61,6 +92,98 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  Widget _buildBirthDateField(AppLocalizations l10n, ColorScheme colorScheme) {
+    return FormField<DateTime>(
+      initialValue: _birthDate,
+      validator: (value) {
+        if (value == null) return l10n.registerBirthDateRequired;
+        if (!isOldEnough(value)) return l10n.ageGateTooYoung(minimumAge);
+        return null;
+      },
+      builder: (field) => InkWell(
+        key: const Key('register_birth_date_field'),
+        onTap: () => _pickBirthDate(field),
+        borderRadius: BorderRadius.circular(12),
+        child: InputDecorator(
+          isEmpty: field.value == null,
+          decoration: InputDecoration(
+            labelText: l10n.onboardingBirthDateLabel,
+            hintText: l10n.onboardingBirthDateHint,
+            prefixIcon: const Icon(Icons.cake_outlined),
+            errorText: field.errorText,
+            errorMaxLines: 3,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          child: Text(
+            field.value == null
+                ? ''
+                : DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(field.value!),
+            style: TextStyle(color: colorScheme.onSurface),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConsentField(AppLocalizations l10n, ColorScheme colorScheme) {
+    return FormField<bool>(
+      initialValue: _healthConsent,
+      validator: (value) => value == true ? null : l10n.healthConsentRequired,
+      builder: (field) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            key: const Key('register_health_consent'),
+            borderRadius: BorderRadius.circular(12),
+            onTap: () {
+              setState(() => _healthConsent = !_healthConsent);
+              field.didChange(_healthConsent);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Not a CheckboxListTile: its own tap target would toggle
+                  // the box twice inside the InkWell.
+                  ExcludeSemantics(
+                    child: Checkbox(
+                      value: _healthConsent,
+                      onChanged: (v) {
+                        setState(() => _healthConsent = v ?? false);
+                        field.didChange(_healthConsent);
+                      },
+                    ),
+                  ),
+                  Expanded(
+                    child: Semantics(
+                      checked: _healthConsent,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                          l10n.healthConsentCheckbox,
+                          style: TextStyle(color: colorScheme.onSurface),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (field.hasError)
+            Padding(
+              padding: const EdgeInsets.only(left: 12, top: 4),
+              child: Text(
+                field.errorText!,
+                style: TextStyle(color: colorScheme.error, fontSize: 12),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -170,7 +293,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+                  _buildBirthDateField(l10n, colorScheme),
+                  const SizedBox(height: 8),
+                  _buildConsentField(l10n, colorScheme),
+                  const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: _isLoading ? null : _register,
                     style: ElevatedButton.styleFrom(

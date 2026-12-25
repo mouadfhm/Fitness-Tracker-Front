@@ -20,12 +20,14 @@ import 'services/token_service.dart';
 import 'services/navigation_service.dart';
 import 'services/api_service.dart';
 import 'services/locale_service.dart';
+import 'services/timeout_client.dart';
 import 'services/firebase_service.dart';
 import 'utils/app_theme.dart';
 
 /// Every HTTP call in the app goes through [LocaleHeaderClient], so the
-/// backend answers in the app's language.
-Future<void> main() => http.runWithClient(_main, LocaleHeaderClient.new);
+/// backend answers in the app's language, and [TimeoutClient], so a server
+/// that stops answering doesn't leave a spinner turning for ever.
+Future<void> main() => http.runWithClient(_main, () => TimeoutClient(LocaleHeaderClient()));
 
 Future<void> _main() async {
   WidgetsFlutterBinding.ensureInitialized();

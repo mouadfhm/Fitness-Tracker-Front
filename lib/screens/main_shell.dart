@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'foods_screen.dart';
+import 'health_consent_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'workout_root_screen.dart';
 import 'widgets/bottom_nav_bar.dart';
 import '../services/ads_service.dart';
+import '../services/api_service.dart';
 import '../utils/add_banner.dart';
 
 /// Holds the four bottom-nav tabs and keeps each one alive while another is
@@ -40,9 +42,32 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
-    // Ads (and the consent message where one is required) start only once
-    // the person is in the app, never over the intro or sign-in screens.
-    WidgetsBinding.instance.addPostFrameCallback((_) => AdsService.start());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _afterFirstFrame());
+  }
+
+  /// Ads (and the ads consent message where one is required) start only once
+  /// the person is in the app, never over the intro or sign-in screens, and
+  /// after the health data question, so two questions never overlap.
+  Future<void> _afterFirstFrame() async {
+    await _askHealthConsentIfNeeded();
+    if (mounted) AdsService.start();
+  }
+
+  /// Accounts made before the sign-up form asked for consent are asked once.
+  Future<void> _askHealthConsentIfNeeded() async {
+    try {
+      final profile = await ApiService().getProfile();
+      if (!mounted || !needsHealthConsent(profile)) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => HealthConsentScreen(userId: profile['id']),
+        ),
+      );
+    } catch (e) {
+      // Offline, or the session ended: asked again next time.
+      debugPrint('Health consent check skipped: $e');
+    }
   }
 
   @override

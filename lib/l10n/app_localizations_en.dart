@@ -3230,4 +3230,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workoutDetailStoryHint => 'Share this plan as a photo story';
+
+  @override
+  String ageGateTooYoung(int age) {
+    return 'You must be at least $age to use Fitness Tracker.';
+  }
+
+  @override
+  String get registerBirthDateRequired => 'Please enter your date of birth.';
+
+  @override
+  String get healthConsentCheckbox =>
+      'I agree that Fitness Tracker stores and uses my health data (weight, meals and workouts) to work out my goals and show my progress.';
+
+  @override
+  String get healthConsentRequired =>
+      'Please agree to continue. The app can\'t work without this data.';
+
+  @override
+  String get registerEmailTaken =>
+      'An account with this email already exists. Try logging in.';
+
+  @override
+  String get healthConsentTitle => 'Your health data';
+
+  @override
+  String get healthConsentBody =>
+      'Fitness Tracker keeps your weight, meals and workouts on our server to work out your calorie goal, show your progress and send the reminders you choose. This is health data, so we need your explicit consent to keep it. You can withdraw it at any time by deleting your account.';
+
+  @override
+  String get healthConsentAgree => 'I agree';
+
+  @override
+  String get healthConsentNotNow => 'I don\'t agree';
+
+  @override
+  String get healthConsentReadPolicy => 'Read the privacy policy';
+
+  @override
+  String get healthConsentDeclinedTitle => 'Without your consent';
+
+  @override
+  String get healthConsentDeclinedBody =>
+      'The app can\'t keep your data without your consent. You can log out and decide later, or delete your account and everything in it.';
+
+  @override
+  String get healthConsentGoBack => 'Go back';
+
+  @override
+  String healthConsentSaveFailed(String error) {
+    return 'Couldn\'t save your answer. $error';
+  }
+
+  @override
+  String get mealDetailEditTooltip => 'Change the amount';
+
+  @override
+  String get mealDetailGramsRange => 'Enter an amount between 1 and 5,000 g.';
+
+  @override
+  String get mealDetailSaveAmount => 'Save';
+
+  @override
+  String mealDetailUpdateFailed(String error) {
+    return 'Couldn\'t change the amount. $error';
+  }
+
+  @override
+  String newFoodMaxPer100g(String max, String unit) {
+    return 'At most $max $unit per 100 g';
+  }
 }

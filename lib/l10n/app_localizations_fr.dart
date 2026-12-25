@@ -3307,4 +3307,74 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get workoutDetailStoryHint => 'Partagez ce programme en story photo';
+
+  @override
+  String ageGateTooYoung(int age) {
+    return 'Vous devez avoir au moins $age ans pour utiliser Fitness Tracker.';
+  }
+
+  @override
+  String get registerBirthDateRequired => 'Indiquez votre date de naissance.';
+
+  @override
+  String get healthConsentCheckbox =>
+      'J\'accepte que Fitness Tracker enregistre et utilise mes données de santé (poids, repas et séances) pour calculer mes objectifs et suivre mes progrès.';
+
+  @override
+  String get healthConsentRequired =>
+      'Veuillez accepter pour continuer. L\'application ne peut pas fonctionner sans ces données.';
+
+  @override
+  String get registerEmailTaken =>
+      'Un compte existe déjà avec cet e-mail. Essayez de vous connecter.';
+
+  @override
+  String get healthConsentTitle => 'Vos données de santé';
+
+  @override
+  String get healthConsentBody =>
+      'Fitness Tracker conserve votre poids, vos repas et vos séances sur notre serveur pour calculer votre objectif calorique, suivre vos progrès et envoyer les rappels que vous choisissez. Ce sont des données de santé : nous avons besoin de votre consentement explicite pour les conserver. Vous pouvez le retirer à tout moment en supprimant votre compte.';
+
+  @override
+  String get healthConsentAgree => 'J\'accepte';
+
+  @override
+  String get healthConsentNotNow => 'Je n\'accepte pas';
+
+  @override
+  String get healthConsentReadPolicy => 'Lire la politique de confidentialité';
+
+  @override
+  String get healthConsentDeclinedTitle => 'Sans votre consentement';
+
+  @override
+  String get healthConsentDeclinedBody =>
+      'L\'application ne peut pas conserver vos données sans votre consentement. Vous pouvez vous déconnecter et décider plus tard, ou supprimer votre compte et tout son contenu.';
+
+  @override
+  String get healthConsentGoBack => 'Retour';
+
+  @override
+  String healthConsentSaveFailed(String error) {
+    return 'Impossible d\'enregistrer votre réponse. $error';
+  }
+
+  @override
+  String get mealDetailEditTooltip => 'Modifier la quantité';
+
+  @override
+  String get mealDetailGramsRange => 'Entrez une quantité entre 1 et 5 000 g.';
+
+  @override
+  String get mealDetailSaveAmount => 'Enregistrer';
+
+  @override
+  String mealDetailUpdateFailed(String error) {
+    return 'Impossible de modifier la quantité. $error';
+  }
+
+  @override
+  String newFoodMaxPer100g(String max, String unit) {
+    return 'Au maximum $max $unit pour 100 g';
+  }
 }

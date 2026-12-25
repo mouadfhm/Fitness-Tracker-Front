@@ -5548,6 +5548,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share this plan as a photo story'**
   String get workoutDetailStoryHint;
+
+  /// No description provided for @ageGateTooYoung.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be at least {age} to use Fitness Tracker.'**
+  String ageGateTooYoung(int age);
+
+  /// No description provided for @registerBirthDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your date of birth.'**
+  String get registerBirthDateRequired;
+
+  /// No description provided for @healthConsentCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree that Fitness Tracker stores and uses my health data (weight, meals and workouts) to work out my goals and show my progress.'**
+  String get healthConsentCheckbox;
+
+  /// No description provided for @healthConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please agree to continue. The app can\'t work without this data.'**
+  String get healthConsentRequired;
+
+  /// No description provided for @registerEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Try logging in.'**
+  String get registerEmailTaken;
+
+  /// No description provided for @healthConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health data'**
+  String get healthConsentTitle;
+
+  /// No description provided for @healthConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness Tracker keeps your weight, meals and workouts on our server to work out your calorie goal, show your progress and send the reminders you choose. This is health data, so we need your explicit consent to keep it. You can withdraw it at any time by deleting your account.'**
+  String get healthConsentBody;
+
+  /// No description provided for @healthConsentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get healthConsentAgree;
+
+  /// No description provided for @healthConsentNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t agree'**
+  String get healthConsentNotNow;
+
+  /// No description provided for @healthConsentReadPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the privacy policy'**
+  String get healthConsentReadPolicy;
+
+  /// No description provided for @healthConsentDeclinedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Without your consent'**
+  String get healthConsentDeclinedTitle;
+
+  /// No description provided for @healthConsentDeclinedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app can\'t keep your data without your consent. You can log out and decide later, or delete your account and everything in it.'**
+  String get healthConsentDeclinedBody;
+
+  /// No description provided for @healthConsentGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get healthConsentGoBack;
+
+  /// No description provided for @healthConsentSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your answer. {error}'**
+  String healthConsentSaveFailed(String error);
+
+  /// No description provided for @mealDetailEditTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the amount'**
+  String get mealDetailEditTooltip;
+
+  /// No description provided for @mealDetailGramsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount between 1 and 5,000 g.'**
+  String get mealDetailGramsRange;
+
+  /// No description provided for @mealDetailSaveAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get mealDetailSaveAmount;
+
+  /// No description provided for @mealDetailUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the amount. {error}'**
+  String mealDetailUpdateFailed(String error);
+
+  /// No description provided for @newFoodMaxPer100g.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} {unit} per 100 g'**
+  String newFoodMaxPer100g(String max, String unit);
 }
 
 class _AppLocalizationsDelegate
