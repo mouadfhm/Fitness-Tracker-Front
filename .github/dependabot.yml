@@ -1,0 +1,30 @@
+# Weekly update pull requests for the pinned GitHub Actions and the Dart
+# packages, grouped so each ecosystem opens one PR at a time.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Held on purpose (see CLAUDE.md): share_plus 13 needs win32 6, which
+      # file_picker 10.3.x can't use, and file_picker 11 needs built-in Kotlin.
+      - dependency-name: share_plus
+        versions: [">=13.0.0"]
+      - dependency-name: file_picker
+        versions: [">=11.0.0"]
+      # 10.x changes how data is stored on Android: move on purpose, after a
+      # test on a phone that already has a saved sign-in.
+      - dependency-name: flutter_secure_storage
+        versions: [">=10.0.0"]
