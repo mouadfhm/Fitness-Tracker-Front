@@ -4,6 +4,13 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<!-- The app's languages: iOS shows its own screens (pickers, share sheet)
+	     and the permission texts in en.lproj / fr.lproj in the same language. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>fr</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Fitness Tracker: Meals &amp; Gym</string>
 	<key>CFBundleExecutable</key>
@@ -46,7 +53,7 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera is used to scan food barcodes, to recognise the foods on your plate so you can log meals quickly, and to take a photo for a workout story.</string>
+	<string>The camera is used to scan food barcodes and to take a photo for a workout story.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Your photo library is used only if you choose a profile picture or a photo for a workout story.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

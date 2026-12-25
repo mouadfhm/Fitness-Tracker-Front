@@ -1,0 +1,5 @@
+/* Textes des autorisations en français. */
+"NSCameraUsageDescription" = "L'appareil photo sert à scanner le code-barres des aliments et à prendre une photo pour une story de séance.";
+"NSPhotoLibraryUsageDescription" = "Votre photothèque n'est utilisée que si vous choisissez une photo de profil ou une photo pour une story de séance.";
+"NSPhotoLibraryAddUsageDescription" = "Les stories de séance que vous créez sont enregistrées dans votre photothèque quand vous touchez Enregistrer.";
+"NSUserTrackingUsageDescription" = "Autoriser le suivi permet à Google de vous montrer des annonces adaptées à vos centres d'intérêt. Vos repas, séances et mensurations ne servent jamais aux annonces. Vous voyez des annonces dans tous les cas.";

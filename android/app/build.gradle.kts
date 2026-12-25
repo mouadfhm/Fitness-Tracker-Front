@@ -50,7 +50,8 @@ android {
         minSdk = flutter.minSdkVersion
         targetSdk = 36
         versionCode = gitVersionCode
-        versionName = "2.1"
+        // From pubspec.yaml's version, like the iPhone app.
+        versionName = flutter.versionName
     }
 
     signingConfigs {
