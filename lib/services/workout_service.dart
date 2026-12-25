@@ -121,46 +121,6 @@ class WorkoutService {
     }
   }
 
-  Future<ScheduledWorkout> updateScheduleWorkout(
-    int scheduleWorkoutId,
-    DateTime scheduledAt,
-  ) async {
-    final token = await TokenService.getToken();
-    final response = await http.put(
-      Uri.parse('$baseUrl/v2/workouts/scheduled-workouts/$scheduleWorkoutId'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-      body: jsonEncode({
-        'scheduled_at': scheduledAt.toIso8601String().split('T').join(' ').split('.')[0],
-      }),
-    );
-
-    if (response.statusCode == 200) {
-      return ScheduledWorkout.fromJson(jsonDecode(response.body));
-    } else {
-      throw Exception('Failed to update scheduled workout: ${response.body}');
-    }
-  }
-
-  Future<ScheduledWorkout> fetchScheduleWorkout(int scheduleWorkoutId) async {
-    final token = await TokenService.getToken();
-    final response = await http.get(
-      Uri.parse('$baseUrl/v2/workouts/scheduled-workouts/$scheduleWorkoutId'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-
-    if (response.statusCode == 200) {
-      return ScheduledWorkout.fromJson(jsonDecode(response.body));
-    } else {
-      throw Exception('Failed to fetch scheduled workout: ${response.body}');
-    }
-  }
-
   Future<WeeklyWorkoutPlan> storeWeeklyWorkouts(
     DateTime startDate,
     int weeks,
