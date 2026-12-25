@@ -41,7 +41,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   barcode_scan2: ^4.9.0
   cached_network_image: ^3.4.1
-  flutter_dotenv: ^5.2.1
+  flutter_dotenv: ^6.0.2
   image_picker: ^0.8.7+5  # For selecting profile pictures
   shared_preferences: ^2.5.6  # For saving settings
   url_launcher: ^6.3.3  # For launching external links/URLs
