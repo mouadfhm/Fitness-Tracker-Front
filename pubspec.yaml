@@ -46,8 +46,8 @@ dependencies:
   shared_preferences: ^2.5.6  # For saving settings
   url_launcher: ^6.3.3  # For launching external links/URLs
   file: 7.0.1  # For handling File objects
-  firebase_core: ^4.15.2
-  firebase_messaging: ^16.0.2
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
   google_mobile_ads: ^9.3.0
   flutter_local_notifications: ^23.2.0
   # Reads the device's IANA timezone so the backend can send reminders at the
