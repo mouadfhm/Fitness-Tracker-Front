@@ -57,7 +57,7 @@ dependencies:
   flutter_timezone: ^5.1.1
   file_picker: ^10.3.10  # For export/import of workout program JSON files
   camera: ^0.12.2  # Live preview and frames for the meal scanner
-  image: ^4.5.4  # Uprights and shrinks meal-scanner frames before upload
+  image: ^4.15.1  # Uprights and shrinks meal-scanner frames before upload
   http_parser: ^4.1.3  # Content type of the meal-scanner frame upload
   # Workout stories: the rendered PNG goes to a temporary file (path_provider,
   # already here transitively), then to the system share sheet (share_plus) or
