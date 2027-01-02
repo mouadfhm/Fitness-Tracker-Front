@@ -42,7 +42,7 @@ Widget _app() => const MaterialApp(
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    dotenv.testLoad(fileInput: 'BASE_URL=http://localhost/api');
+    dotenv.loadFromString(envString: 'BASE_URL=http://localhost/api');
   });
 
   testWidgets('shows on first launch only', (tester) async {

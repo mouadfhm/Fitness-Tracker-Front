@@ -60,7 +60,7 @@ void main() {
     final backend = await DemoBackend.start(language: _lang);
     addTearDown(backend.close);
 
-    dotenv.testLoad(fileInput: 'BASE_URL=${backend.baseUrl}');
+    dotenv.loadFromString(envString: 'BASE_URL=${backend.baseUrl}');
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     await prefs.setString('language_code', _lang);

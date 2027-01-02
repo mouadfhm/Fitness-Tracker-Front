@@ -5,7 +5,7 @@ import 'package:fitness_tracker_app/l10n/app_localizations.dart';
 import 'package:fitness_tracker_app/screens/forgot_password_screen.dart';
 
 void main() {
-  setUpAll(() => dotenv.testLoad(fileInput: 'BASE_URL=http://localhost'));
+  setUpAll(() => dotenv.loadFromString(envString: 'BASE_URL=http://localhost'));
 
   Widget wrap(Widget child) => MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,

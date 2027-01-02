@@ -27,7 +27,7 @@ class _FakeApi extends ApiService {
 }
 
 void main() {
-  setUpAll(() => dotenv.testLoad(fileInput: 'BASE_URL=http://localhost/api'));
+  setUpAll(() => dotenv.loadFromString(envString: 'BASE_URL=http://localhost/api'));
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
   group('age gate', () {

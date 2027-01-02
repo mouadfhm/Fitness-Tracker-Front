@@ -28,7 +28,7 @@ List<dynamic> _rice({Object? entryId = 9}) => [
     ];
 
 void main() {
-  setUpAll(() => dotenv.testLoad(fileInput: 'BASE_URL=http://localhost/api'));
+  setUpAll(() => dotenv.loadFromString(envString: 'BASE_URL=http://localhost/api'));
   setUp(() => FlutterSecureStorage.setMockInitialValues({'token': 'secret'}));
 
   testWidgets('changes the grams of a logged food', (tester) async {
