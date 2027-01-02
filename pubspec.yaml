@@ -40,14 +40,14 @@ dependencies:
   intl: ^0.20.2
   cupertino_icons: ^1.0.8
   barcode_scan2: ^4.9.0
-  cached_network_image: ^3.4.1
-  flutter_dotenv: ^5.2.1
-  image_picker: ^0.8.7+5  # For selecting profile pictures
+  cached_network_image: ^4.1.2
+  flutter_dotenv: ^6.0.2
+  image_picker: ^1.2.4  # For selecting profile pictures
   shared_preferences: ^2.5.6  # For saving settings
   url_launcher: ^6.3.3  # For launching external links/URLs
   file: 7.0.1  # For handling File objects
-  firebase_core: ^4.15.2
-  firebase_messaging: ^16.0.2
+  firebase_core: ^5.3.0
+  firebase_messaging: ^17.2.0
   google_mobile_ads: ^9.3.0
   flutter_local_notifications: ^23.2.0
   # Reads the device's IANA timezone so the backend can send reminders at the
@@ -57,7 +57,7 @@ dependencies:
   flutter_timezone: ^5.1.1
   file_picker: ^10.3.10  # For export/import of workout program JSON files
   camera: ^0.12.2  # Live preview and frames for the meal scanner
-  image: ^4.5.4  # Uprights and shrinks meal-scanner frames before upload
+  image: ^4.15.1  # Uprights and shrinks meal-scanner frames before upload
   http_parser: ^4.1.3  # Content type of the meal-scanner frame upload
   # Workout stories: the rendered PNG goes to a temporary file (path_provider,
   # already here transitively), then to the system share sheet (share_plus) or
